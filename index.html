@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ZentroAgent Mini</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg: var(--tg-theme-bg-color, #11151f);
+  --card: var(--tg-theme-secondary-bg-color, #1b2130);
+  --text: var(--tg-theme-text-color, #eef1f7);
+  --hint: var(--tg-theme-hint-color, #8d97ab);
+  --accent: var(--tg-theme-button-color, #3b82f6);
+  --accent-text: var(--tg-theme-button-text-color, #ffffff);
+  --green:#2ea043; --yellow:#c99a16; --gray:#4b5468; --red:#e5484d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:460px;margin:0 auto}
+.screen{display:none}.screen.on{display:block}
+h1{font-size:26px;margin:8px 0 2px}
+h2{font-size:20px;margin:0}
+.sub{color:var(--hint);margin:0 0 18px}
+.sec{color:var(--hint);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:18px 4px 8px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.big{display:flex;width:100%;align-items:center;gap:14px;text-align:left;
+  background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.big:active{transform:scale(.98)}
+.big .ico{font-size:28px;width:34px;text-align:center}
+.big b{display:block;font-size:17px}
+.big small{color:var(--hint)}
+.pill{display:inline-block;background:var(--bg);border-radius:20px;padding:2px 10px;
+  font-size:12px;color:var(--hint);margin-top:4px}
+.row{display:flex;gap:8px}
+.lv{flex:1;padding:14px 4px;border-radius:14px;background:var(--card);font-weight:600}
+.lv:active{background:var(--accent);color:var(--accent-text)}
+.stat{display:flex;justify-content:space-between;color:var(--hint);font-size:14px;margin-bottom:8px}
+.stat b{color:var(--text)}
+.bar{height:6px;border-radius:3px;background:var(--card);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:100%;background:var(--accent);transition:width .1s linear}
+.q{font-size:clamp(26px,8.5vw,40px);font-weight:700;text-align:center;padding:24px 8px;letter-spacing:1px}
+.q.sm{font-size:clamp(20px,6vw,28px)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{padding:18px 8px;font-size:22px;font-weight:600;border-radius:16px;background:var(--card)}
+.opt:active{transform:scale(.97)}
+.opt.ok{background:var(--green);color:#fff}
+.opt.bad{background:var(--red);color:#fff}
+.primary{width:100%;padding:15px;border-radius:14px;background:var(--accent);
+  color:var(--accent-text);font-weight:600;margin-top:8px}
+.ghost{width:100%;padding:15px;border-radius:14px;background:var(--card);font-weight:600;margin-top:8px}
+.row .ghost{margin-top:8px}
+.result{text-align:center}
+.result .score{font-size:48px;font-weight:800;margin:6px 0}
+.board{display:grid;gap:6px;margin:6px 0 12px}
+.brow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tile{aspect-ratio:1/0.62;border-radius:12px;background:var(--card);display:flex;
+  align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.tile.g{background:var(--green);color:#fff}
+.tile.y{background:var(--yellow);color:#fff}
+.tile.x{background:var(--gray);color:#fff}
+.tile.cur{outline:2px solid var(--accent)}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.key{padding:14px 0;border-radius:12px;background:var(--card);font-size:20px;font-weight:600}
+.key.g{background:var(--green);color:#fff}
+.key.y{background:var(--yellow);color:#fff}
+.key.x{background:var(--gray);color:#fff;opacity:.7}
+.key.act{background:var(--accent);color:var(--accent-text)}
+.msg{min-height:22px;text-align:center;color:var(--hint);margin:2px 0 8px}
+.legend{display:flex;gap:10px;justify-content:center;font-size:13px;color:var(--hint);margin-bottom:10px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.legend .lg::before{background:var(--green)}.legend .ly::before{background:var(--yellow)}.legend .lx::before{background:var(--gray)}
+
+/* shaxmat */
+.cboard{display:grid;grid-template-columns:repeat(8,1fr);border-radius:10px;overflow:hidden;
+  margin:8px 0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;
+  font-size:clamp(26px,9.4vw,44px);line-height:1}
+.sq.l{background:#eeeed2}.sq.d{background:#769656}
+.sq.last{box-shadow:inset 0 0 0 100px rgba(255,235,59,.35)}
+.sq.sel{background:#f6f669}
+.sq.chk{background:radial-gradient(circle,#ff6b6b 0%,#d63b3b 55%,transparent 100%)}
+.sq .dot{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.28)}
+.sq.cap::after{content:"";position:absolute;inset:3px;border:4px solid rgba(0,0,0,.28);border-radius:50%}
+.pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000,0 1px 1px #000}
+.pb{color:#1a1a1a}
+
+/* juftlar */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.pc{aspect-ratio:1/0.8;border-radius:14px;background:var(--accent);color:var(--accent-text);
+  font-size:26px;font-weight:700}
+.pc.open{background:var(--card);color:var(--text);font-size:22px;outline:2px solid var(--accent)}
+.pc.m{background:var(--green);color:#fff;font-size:22px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home" class="screen on">
+  <h1>ZentroAgent 🎮</h1>
+  <p class="sub">Shaxmat va matematik mini o'yinlar</p>
+  <div id="menu"></div>
+</section>
+
+<!-- TEZ HISOB: daraja -->
+<section id="mLevel" class="screen">
+  <h2>🧮 Tez hisob</h2>
+  <p class="sub">Darajani tanlang. Qiyin darajada ball ko'proq.</p>
+  <div class="row">
+    <button class="lv" data-lv="1">🟢 Oson<br><small>×1</small></button>
+    <button class="lv" data-lv="2">🟡 O'rta<br><small>×2</small></button>
+    <button class="lv" data-lv="3">🔴 Qiyin<br><small>×3</small></button>
+  </div>
+</section>
+
+<!-- Test (Tez hisob / Ketma-ketlik) -->
+<section id="mPlay" class="screen">
+  <div class="stat"><span>Savol <b id="mN">1</b>/10</span>
+    <span>⭐ <b id="mScore">0</b></span><span>🔥 <b id="mStreak">0</b></span></div>
+  <div class="bar"><i id="mBar"></i></div>
+  <div class="card"><div class="q" id="mQ">?</div></div>
+  <div class="opts" id="mOpts"></div>
+</section>
+
+<!-- Vaqtli o'yinlar (Rost/yolg'on, Kattasini top) -->
+<section id="tPlay" class="screen">
+  <div class="stat"><span>⏱ <b id="tTime">30</b> s</span>
+    <span>⭐ <b id="tScore">0</b></span><span>🔥 <b id="tStreak">0</b></span></div>
+  <div class="bar"><i id="tBar"></i></div>
+  <div class="card"><div class="q" id="tQ">?</div></div>
+  <div class="opts" id="tOpts"></div>
+  <p class="msg" id="tHint"></p>
+</section>
+
+<!-- Juftlarni top -->
+<section id="pPlay" class="screen">
+  <h2>🃏 Juftlarni top</h2>
+  <p class="sub">Misolni uning javobi bilan juftlang.</p>
+  <div class="stat"><span>⏱ <b id="pTime">0</b> s</span><span>Yurishlar: <b id="pMoves">0</b></span></div>
+  <div class="cards" id="pCards"></div>
+</section>
+
+<!-- Umumiy natija -->
+<section id="mResult" class="screen">
+  <div class="card result">
+    <h2 id="rTitle">🏁 O'yin tugadi</h2>
+    <div class="score" id="rScore">0</div>
+    <div id="rInfo" class="sub"></div>
+    <div id="rRecord"></div>
+  </div>
+  <button class="primary" id="mAgain">Yana o'ynash</button>
+  <button class="ghost" id="mHome">Bosh sahifa</button>
+</section>
+
+<!-- RAQAM TOPISH -->
+<section id="nPlay" class="screen">
+  <h2>🎯 Raqam topish</h2>
+  <p class="sub">Men 4 xonali son o'yladim. Toping!</p>
+  <div class="legend"><span class="lg">o'z joyida</span><span class="ly">boshqa joyda</span><span class="lx">yo'q</span></div>
+  <div class="board" id="nBoard"></div>
+  <div class="msg" id="nMsg"></div>
+  <div class="pad" id="nPad"></div>
+  <button class="ghost" id="nNew" style="display:none">Yangi o'yin</button>
+</section>
+
+<!-- SHAXMAT -->
+<section id="cLevel" class="screen">
+  <h2>♟ Shaxmat</h2>
+  <p class="sub">Siz oq donalar bilan o'ynaysiz, bot qora bilan. Darajani tanlang.</p>
+  <div class="row">
+    <button class="lv" data-c="1">🟢 Oson</button>
+    <button class="lv" data-c="2">🟡 O'rta</button>
+    <button class="lv" data-c="3">🔴 Qiyin</button>
+  </div>
+</section>
+<section id="cPlay" class="screen">
+  <div class="stat"><span id="cLv"></span><span>Oq: siz · Qora: bot</span></div>
+  <div class="cboard" id="cBoard"></div>
+  <div class="msg" id="cMsg"></div>
+  <div class="row">
+    <button class="ghost" id="cUndo">↩ Qaytarish</button>
+    <button class="ghost" id="cNew">🔄 Yangi o'yin</button>
+  </div>
+</section>
+
+</div>
+
+<!-- ================= SHAXMAT DVIGATELI ================= -->
+<script>
+"use strict";
+const PV = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
+const isW = p => p === p.toUpperCase();
+const KN = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KG = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const DG = [[-1,-1],[-1,1],[1,-1],[1,1]];
+const ST = [[-1,0],[1,0],[0,-1],[0,1]];
+
+class Chess {
+  constructor() { this.load("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"); }
+  load(fen) {
+    const [pl, turn, cas, ep, hm] = fen.split(" ");
+    this.b = new Array(64).fill(null);
+    let i = 0;
+    for (const ch of pl) { if (ch === "/") continue; if (/\d/.test(ch)) i += +ch; else this.b[i++] = ch; }
+    this.turn = turn;
+    this.c = { K: cas.includes("K"), Q: cas.includes("Q"), k: cas.includes("k"), q: cas.includes("q") };
+    this.ep = !ep || ep === "-" ? -1 : (ep.charCodeAt(0) - 97) + (8 - (+ep[1])) * 8;
+    this.hm = +hm || 0;
+    this.stack = [];
+  }
+  attacked(sq, by) {
+    const b = this.b, r = sq >> 3, c = sq & 7, w = by === "w";
+    const pr = w ? r + 1 : r - 1, pawn = w ? "P" : "p";
+    if (pr >= 0 && pr < 8) {
+      if (c > 0 && b[pr * 8 + c - 1] === pawn) return true;
+      if (c < 7 && b[pr * 8 + c + 1] === pawn) return true;
+    }
+    const kn = w ? "N" : "n", kg = w ? "K" : "k";
+    for (const [dr, dc] of KN) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === kn) return true; }
+    for (const [dr, dc] of KG) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === kg) return true; }
+    const bq = w ? "BQ" : "bq", rq = w ? "RQ" : "rq";
+    for (const [dr, dc] of DG) {
+      let rr = r + dr, cc = c + dc;
+      while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
+        const p = b[rr * 8 + cc];
+        if (p) { if (bq.includes(p)) return true; break; }
+        rr += dr; cc += dc;
+      }
+    }
+    for (const [dr, dc] of ST) {
+      let rr = r + dr, cc = c + dc;
+      while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
+        const p = b[rr * 8 + cc];
+        if (p) { if (rq.includes(p)) return true; break; }
+        rr += dr; cc += dc;
+      }
+    }
+    return false;
+  }
+  addP(out, f, t, p, cap, promo) {
+    if (promo) for (const q of ["q", "r", "b", "n"]) out.push({ f, t, p, cap, promo: isW(p) ? q.toUpperCase() : q });
+    else out.push({ f, t, p, cap });
+  }
+  pseudo() {
+    const b = this.b, w = this.turn === "w", out = [];
+    for (let i = 0; i < 64; i++) {
+      const p = b[i]; if (!p || isW(p) !== w) continue;
+      const r = i >> 3, c = i & 7, t = p.toUpperCase();
+      if (t === "P") {
+        const dir = w ? -1 : 1, start = w ? 6 : 1, last = w ? 0 : 7, r1 = r + dir;
+        if (r1 < 0 || r1 > 7) continue;
+        if (!b[r1 * 8 + c]) {
+          this.addP(out, i, r1 * 8 + c, p, null, r1 === last);
+          if (r === start && !b[(r + 2 * dir) * 8 + c]) out.push({ f: i, t: (r + 2 * dir) * 8 + c, p, cap: null, dbl: true });
+        }
+        for (const dc of [-1, 1]) {
+          const cc = c + dc; if (cc < 0 || cc > 7) continue;
+          const to = r1 * 8 + cc, tp = b[to];
+          if (tp && isW(tp) !== w) this.addP(out, i, to, p, tp, r1 === last);
+          else if (!tp && to === this.ep) out.push({ f: i, t: to, p, cap: w ? "p" : "P", ep: true });
+        }
+      } else if (t === "N" || t === "K") {
+        for (const [dr, dc] of (t === "N" ? KN : KG)) {
+          const rr = r + dr, cc = c + dc; if (rr < 0 || rr > 7 || cc < 0 || cc > 7) continue;
+          const to = rr * 8 + cc, tp = b[to];
+          if (!tp || isW(tp) !== w) out.push({ f: i, t: to, p, cap: tp || null });
+        }
+        if (t === "K") {
+          const home = w ? 60 : 4, opp = w ? "b" : "w", rk = w ? "R" : "r";
+          if (i === home && !this.attacked(home, opp)) {
+            if (this.c[w ? "K" : "k"] && !b[home + 1] && !b[home + 2] && b[home + 3] === rk &&
+                !this.attacked(home + 1, opp) && !this.attacked(home + 2, opp))
+              out.push({ f: i, t: home + 2, p, cap: null, castle: "K" });
+            if (this.c[w ? "Q" : "q"] && !b[home - 1] && !b[home - 2] && !b[home - 3] && b[home - 4] === rk &&
+                !this.attacked(home - 1, opp) && !this.attacked(home - 2, opp))
+              out.push({ f: i, t: home - 2, p, cap: null, castle: "Q" });
+          }
+        }
+      } else {
+        const dirs = t === "B" ? DG : t === "R" ? ST : DG.concat(ST);
+        for (const [dr, dc] of dirs) {
+          let rr = r + dr, cc = c + dc;
+          while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
+            const to = rr * 8 + cc, tp = b[to];
+            if (!tp) out.push({ f: i, t: to, p, cap: null });
+            else { if (isW(tp) !== w) out.push({ f: i, t: to, p, cap: tp }); break; }
+            rr += dr; cc += dc;
+          }
+        }
+      }
+    }
+    return out;
+  }
+  make(m) {
+    const b = this.b, w = isW(m.p), pt = m.p.toUpperCase();
+    this.stack.push({ m, c: { ...this.c }, ep: this.ep, hm: this.hm, turn: this.turn });
+    b[m.t] = m.promo || m.p; b[m.f] = null;
+    if (m.ep) b[m.t + (w ? 8 : -8)] = null;
+    if (m.castle === "K") { b[m.t - 1] = b[m.t + 1]; b[m.t + 1] = null; }
+    if (m.castle === "Q") { b[m.t + 1] = b[m.t - 2]; b[m.t - 2] = null; }
+    const c = this.c;
+    if (pt === "K") { if (w) { c.K = c.Q = false; } else { c.k = c.q = false; } }
+    for (const sq of [m.f, m.t]) {
+      if (sq === 63) c.K = false; if (sq === 56) c.Q = false;
+      if (sq === 7) c.k = false; if (sq === 0) c.q = false;
+    }
+    this.ep = m.dbl ? (m.f + m.t) / 2 : -1;
+    this.hm = (pt === "P" || m.cap) ? 0 : this.hm + 1;
+    this.turn = w ? "b" : "w";
+  }
+  undo() {
+    const s = this.stack.pop(), m = s.m, b = this.b, w = isW(m.p);
+    b[m.f] = m.p;
+    b[m.t] = m.ep ? null : (m.cap || null);
+    if (m.ep) b[m.t + (w ? 8 : -8)] = m.cap;
+    if (m.castle === "K") { b[m.t + 1] = b[m.t - 1]; b[m.t - 1] = null; }
+    if (m.castle === "Q") { b[m.t - 2] = b[m.t + 1]; b[m.t + 1] = null; }
+    this.c = s.c; this.ep = s.ep; this.hm = s.hm; this.turn = s.turn;
+  }
+  legal() {
+    const out = [], me = this.turn, opp = me === "w" ? "b" : "w", K = me === "w" ? "K" : "k";
+    for (const m of this.pseudo()) {
+      this.make(m);
+      if (!this.attacked(this.b.indexOf(K), opp)) out.push(m);
+      this.undo();
+    }
+    return out;
+  }
+  inCheck() {
+    const K = this.turn === "w" ? "K" : "k";
+    return this.attacked(this.b.indexOf(K), this.turn === "w" ? "b" : "w");
+  }
+  insufficient() {
+    const rest = this.b.filter(p => p && p.toUpperCase() !== "K");
+    if (rest.length === 0) return true;
+    return rest.length === 1 && "BNbn".includes(rest[0]);
+  }
+  status() {
+    if (!this.legal().length) return this.inCheck() ? "mate" : "stalemate";
+    if (this.hm >= 100) return "fifty";
+    if (this.insufficient()) return "insufficient";
+    return "play";
+  }
+  perft(d) {
+    if (d === 0) return 1;
+    let n = 0;
+    for (const m of this.legal()) { this.make(m); n += this.perft(d - 1); this.undo(); }
+    return n;
+  }
+  evalPos() {
+    let s = 0; const b = this.b;
+    for (let i = 0; i < 64; i++) {
+      const p = b[i]; if (!p) continue;
+      const t = p.toUpperCase(), w = isW(p), r = i >> 3, c = i & 7;
+      let v = PV[t];
+      const cd = (3.5 - Math.abs(c - 3.5)) + (3.5 - Math.abs(r - 3.5));
+      if (t === "P") { const adv = w ? 6 - r : r - 1; v += adv * 8 + ((c >= 2 && c <= 5) ? adv * 2 : 0); }
+      else if (t === "N" || t === "B") v += cd * 5;
+      else if (t === "Q") v += cd;
+      else if (t === "K") { const adv = w ? 7 - r : r; v -= adv * 6; }
+      s += w ? v : -v;
+    }
+    return s;
+  }
+  order(ms) {
+    const sc = m => (m.cap ? PV[m.cap.toUpperCase()] * 10 - PV[m.p.toUpperCase()] : 0) + (m.promo ? 800 : 0);
+    ms.sort((a, b) => sc(b) - sc(a));
+  }
+  search(d, alpha, beta, ply) {
+    const ms = this.legal();
+    if (!ms.length) return this.inCheck() ? -100000 + ply : 0;
+    if (d === 0) return (this.turn === "w" ? 1 : -1) * this.evalPos();
+    this.order(ms);
+    let best = -Infinity;
+    for (const m of ms) {
+      this.make(m);
+      const v = -this.search(d - 1, -beta, -alpha, ply + 1);
+      this.undo();
+      if (v > best) best = v;
+      if (best > alpha) alpha = best;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  bestMove(depth, noise) {
+    const ms = this.legal(); if (!ms.length) return null;
+    this.order(ms);
+    let best = null, bv = -Infinity;
+    for (const m of ms) {
+      this.make(m);
+      const v = -this.search(depth - 1, -Infinity, Infinity, 1) + Math.random() * noise;
+      this.undo();
+      if (v > bv) { bv = v; best = m; }
+    }
+    return best;
+  }
+}
+</script>
+
+<!-- ================= ILOVA ================= -->
+<script>
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
+
+const $ = s => document.querySelector(s);
+const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = a => a[R(0, a.length - 1)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+function buzz(kind) {
+  try {
+    const h = tg && tg.HapticFeedback; if (!h) return;
+    if (kind === "ok") h.notificationOccurred("success");
+    else if (kind === "bad") h.notificationOccurred("error");
+    else h.impactOccurred("light");
+  } catch (e) {}
+}
+
+/* ---------- ekranlar va bosh menyu ---------- */
+let current = "home", againFn = null;
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  current = id;
+  try { if (tg && tg.BackButton) id === "home" ? tg.BackButton.hide() : tg.BackButton.show(); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+let timer = null, ttTimer = null, pgTimer = null;
+function stopAll() { clearInterval(timer); clearInterval(ttTimer); clearInterval(pgTimer); timer = ttTimer = pgTimer = null; }
+function goHome() { stopAll(); renderMenu(); show("home"); }
+try { if (tg && tg.BackButton) tg.BackButton.onClick(goHome); } catch (e) {}
+
+const best = (k, label, empty) => () => { const v = store.get(k, 0); return v ? label(v) : empty; };
+const MENU = [
+  { sec: "Shaxmat" },
+  { ico: "♟️", t: "Shaxmat", d: "Bot bilan o'ynang, 3 daraja",
+    pill: () => "G'alabalar: " + store.get("chessWins", 0), go: () => show("cLevel") },
+  { sec: "Matematika" },
+  { ico: "🧮", t: "Tez hisob", d: "10 ta misol, tez javob bering",
+    pill: () => "Rekord: " + store.get("bestMath", 0), go: () => show("mLevel") },
+  { ico: "🎯", t: "Raqam topish", d: "4 xonali sonni 8 urinishda toping",
+    pill: best("bestNum", v => "Eng yaxshi: " + v + " ta urinish", "Hali yutilmagan"), go: () => startNum() },
+  { ico: "✅", t: "Rost yoki yolg'on", d: "30 soniyada tenglik to'g'rimi?",
+    pill: () => "Rekord: " + store.get("bestTF", 0), go: () => startTimed("tf") },
+  { ico: "🔢", t: "Ketma-ketlik", d: "Keyingi sonni toping",
+    pill: () => "Rekord: " + store.get("bestSeq", 0), go: () => startQuiz("seq", 1) },
+  { ico: "⚖️", t: "Kattasini top", d: "30 soniyada qaysi ifoda katta?",
+    pill: () => "Rekord: " + store.get("bestCmp", 0), go: () => startTimed("cmp") },
+  { ico: "🃏", t: "Juftlarni top", d: "Misol va javobni juftlang",
+    pill: best("bestPairs", v => "Eng yaxshi: " + v + " yurish", "Hali o'ynalmagan"), go: () => startPairs() },
+];
+function renderMenu() {
+  const box = $("#menu"); box.innerHTML = "";
+  MENU.forEach(m => {
+    if (m.sec) { const s = document.createElement("div"); s.className = "sec"; s.textContent = m.sec; box.appendChild(s); return; }
+    const b = document.createElement("button"); b.className = "big";
+    b.innerHTML = '<span class="ico">' + m.ico + '</span><span><b>' + m.t + '</b><small>' + m.d +
+      '</small><br><span class="pill">' + m.pill() + '</span></span>';
+    b.onclick = m.go; box.appendChild(b);
+  });
+}
+function showResult(title, big, info, rec) {
+  $("#rTitle").textContent = title; $("#rScore").textContent = big;
+  $("#rInfo").textContent = info; $("#rRecord").textContent = rec;
+  show("mResult");
+}
+$("#mAgain").onclick = () => againFn && againFn();
+$("#mHome").onclick = goHome;
+
+/* ---------- savol generatorlari ---------- */
+function makeQuestion(lvl) {
+  if (lvl === 1) {
+    const k = pick(["+", "-", "×"]); let a, b, ans;
+    if (k === "+") { a = R(2, 30); b = R(2, 30); ans = a + b; }
+    else if (k === "-") { a = R(10, 50); b = R(1, a - 1); ans = a - b; }
+    else { a = R(2, 9); b = R(2, 9); ans = a * b; }
+    return [a + " " + k + " " + b, ans];
+  }
+  if (lvl === 2) {
+    const k = pick(["+", "-", "×", "÷"]); let a, b, ans;
+    if (k === "+") { a = R(20, 300); b = R(20, 300); ans = a + b; }
+    else if (k === "-") { a = R(60, 500); b = R(10, a - 1); ans = a - b; }
+    else if (k === "×") { a = R(6, 15); b = R(6, 20); ans = a * b; }
+    else { b = R(2, 12); ans = R(3, 25); a = b * ans; }
+    return [a + " " + k + " " + b, ans];
+  }
+  const t = R(0, 3);
+  if (t === 0) { const a = R(6, 19), b = R(6, 19), c = R(5, 99); return [a + " × " + b + " + " + c, a * b + c]; }
+  if (t === 1) { const a = R(5, 40), b = R(5, 40), c = R(3, 12); return ["(" + a + " + " + b + ") × " + c, (a + b) * c]; }
+  if (t === 2) {
+    let [a, b, c, d] = [R(4, 15), R(4, 15), R(3, 12), R(3, 12)];
+    if (a * b < c * d) [a, b, c, d] = [c, d, a, b];
+    if (a * b === c * d) a += 1;
+    return [a + " × " + b + " - " + c + " × " + d, a * b - c * d];
+  }
+  const n = R(11, 30); return [n + "²", n * n];
+}
+function makeOptions(ans) {
+  const spread = Math.max(3, Math.min(20, Math.floor(ans / 4)));
+  const s = new Set([ans]);
+  while (s.size < 4) { const v = ans + (Math.random() < .5 ? -1 : 1) * R(1, spread); if (v >= 0) s.add(v); }
+  return shuffle([...s]);
+}
+function makeSeq() {
+  const t = R(0, 4); let seq;
+  if (t === 0) { const a = R(1, 30), d = R(2, 9); seq = [0, 1, 2, 3, 4].map(i => a + d * i); }
+  else if (t === 1) { const a = R(50, 99), d = R(2, 9); seq = [0, 1, 2, 3, 4].map(i => a - d * i); }
+  else if (t === 2) { const a = R(1, 5), r = R(2, 3); seq = [0, 1, 2, 3, 4].map(i => a * r ** i); }
+  else if (t === 3) {
+    if (Math.random() < .6) { const k = R(1, 8); seq = [0, 1, 2, 3, 4].map(i => (k + i) ** 2); }
+    else { const a = R(1, 10), d0 = R(1, 4), st = R(1, 3); seq = [a]; for (let i = 0; i < 4; i++) seq.push(seq[i] + d0 + st * i); }
+  } else { const x = R(1, 6), y = R(2, 9); seq = [x, y]; for (let i = 2; i < 5; i++) seq.push(seq[i - 1] + seq[i - 2]); }
+  return [seq.slice(0, 4).join(", ") + ", ?", seq[4]];
+}
+
+/* ---------- TEST O'YINLARI: Tez hisob, Ketma-ketlik ---------- */
+const ROUNDS = 10;
+let mg = null;
+const qTime = () => mg.kind === "seq" ? 20000 : 15000;
+function startQuiz(kind, lvl) {
+  stopAll();
+  mg = { kind, lvl, n: 0, score: 0, streak: 0, ok: 0, lock: false };
+  againFn = () => kind === "math" ? show("mLevel") : startQuiz(kind, lvl);
+  show("mPlay"); nextQ();
+}
+function nextQ() {
+  mg.n++; mg.lock = false;
+  let q, ans;
+  if (mg.kind === "math") { const r = makeQuestion(mg.lvl); q = r[0] + " = ?"; ans = r[1]; }
+  else [q, ans] = makeSeq();
+  mg.ans = ans; mg.opts = makeOptions(ans); mg.t0 = performance.now();
+  $("#mN").textContent = mg.n; $("#mScore").textContent = mg.score;
+  $("#mStreak").textContent = mg.streak; $("#mQ").textContent = q;
+  const box = $("#mOpts"); box.innerHTML = "";
+  mg.opts.forEach((v, i) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = v; b.onclick = () => answer(i); box.appendChild(b);
+  });
+  clearInterval(timer);
+  const bar = $("#mBar"); bar.style.width = "100%";
+  timer = setInterval(() => {
+    const left = 1 - (performance.now() - mg.t0) / qTime();
+    bar.style.width = Math.max(0, left * 100) + "%";
+    if (left <= 0) answer(-1);
+  }, 100);
+}
+function answer(i) {
+  if (!mg || mg.lock) return;
+  mg.lock = true; clearInterval(timer);
+  const right = i >= 0 && mg.opts[i] === mg.ans;
+  if (right) {
+    mg.streak++; mg.ok++;
+    const speed = Math.max(0, 5 - Math.floor((performance.now() - mg.t0) / 3000));
+    mg.score += (mg.kind === "math" ? mg.lvl : 1) * (10 + speed + Math.min(mg.streak - 1, 5));
+    buzz("ok");
+  } else { mg.streak = 0; buzz("bad"); }
+  document.querySelectorAll("#mOpts .opt").forEach((b, k) => {
+    if (mg.opts[k] === mg.ans) b.classList.add("ok"); else if (k === i) b.classList.add("bad");
+  });
+  $("#mScore").textContent = mg.score; $("#mStreak").textContent = mg.streak;
+  setTimeout(() => { if (current !== "mPlay") return; mg.n >= ROUNDS ? finishQuiz() : nextQ(); }, 900);
+}
+function finishQuiz() {
+  const key = mg.kind === "math" ? "bestMath" : "bestSeq";
+  const b = store.get(key, 0), isNew = mg.score > b;
+  if (isNew) store.set(key, mg.score);
+  showResult("🏁 O'yin tugadi", mg.score, "To'g'ri javoblar: " + mg.ok + "/" + ROUNDS,
+    isNew ? "🎉 Yangi rekord!" : "🏅 Rekord: " + b);
+}
+document.querySelectorAll("#mLevel .lv").forEach(b => b.onclick = () => startQuiz("math", +b.dataset.lv));
+
+/* ---------- VAQTLI O'YINLAR: Rost/yolg'on, Kattasini top ---------- */
+const TT = 30000;
+let tt = null;
+function genTF() {
+  const k = pick(["+", "-", "×"]); let a, b, ans;
+  if (k === "+") { a = R(10, 99); b = R(10, 99); ans = a + b; }
+  else if (k === "-") { a = R(30, 150); b = R(10, a - 1); ans = a - b; }
+  else { a = R(3, 15); b = R(3, 15); ans = a * b; }
+  const ok = Math.random() < .5; let shown = ans;
+  if (!ok) do { shown = ans + pick([-10, -2, -1, 1, 2, 10]); } while (shown === ans || shown < 0);
+  return { q: a + " " + k + " " + b + " = " + shown, opts: ["✔ To'g'ri", "✖ Xato"], ans: ok ? 0 : 1, sm: false };
+}
+function genCmp() {
+  let x, y;
+  do { x = makeQuestion(2); y = makeQuestion(2); } while (x[1] === y[1]);
+  return { q: "Qaysi biri katta?", opts: [x[0], y[0]], ans: x[1] > y[1] ? 0 : 1, sm: true };
+}
+function startTimed(kind) {
+  stopAll();
+  tt = { kind, left: TT, score: 0, streak: 0, lock: false, last: performance.now() };
+  againFn = () => startTimed(kind);
+  $("#tHint").textContent = kind === "tf" ? "Xato javob 2 soniya oladi" : "Katta qiymatli ifodani bosing. Xato 2 soniya oladi";
+  show("tPlay"); ttNext(); ttDraw();
+  ttTimer = setInterval(() => {
+    const n = performance.now(); tt.left -= n - tt.last; tt.last = n; ttDraw();
+    if (tt.left <= 0) ttFinish();
+  }, 100);
+}
+function ttNext() {
+  tt.q = tt.kind === "tf" ? genTF() : genCmp(); tt.lock = false;
+  const q = $("#tQ"); q.textContent = tt.q.q; q.classList.toggle("sm", tt.q.sm);
+  const box = $("#tOpts"); box.innerHTML = "";
+  tt.q.opts.forEach((v, i) => {
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = v;
+    b.onclick = () => ttAnswer(i, b); box.appendChild(b);
+  });
+}
+function ttAnswer(i, btn) {
+  if (!tt || tt.lock || tt.left <= 0) return;
+  tt.lock = true;
+  if (i === tt.q.ans) { tt.score++; tt.streak++; btn.classList.add("ok"); buzz("ok"); }
+  else { tt.streak = 0; tt.left -= 2000; btn.classList.add("bad"); buzz("bad"); }
+  ttDraw();
+  setTimeout(() => { if (tt && tt.left > 0 && current === "tPlay") ttNext(); }, 220);
+}
+function ttDraw() {
+  $("#tTime").textContent = Math.max(0, Math.ceil(tt.left / 1000));
+  $("#tBar").style.width = Math.max(0, tt.left / TT * 100) + "%";
+  $("#tScore").textContent = tt.score; $("#tStreak").textContent = tt.streak;
+}
+function ttFinish() {
+  clearInterval(ttTimer); ttTimer = null;
+  const key = tt.kind === "tf" ? "bestTF" : "bestCmp";
+  const b = store.get(key, 0), isNew = tt.score > b;
+  if (isNew) store.set(key, tt.score);
+  showResult("⏱ Vaqt tugadi", tt.score, "To'g'ri javoblar soni", isNew ? "🎉 Yangi rekord!" : "🏅 Rekord: " + b);
+}
+
+/* ---------- JUFTLARNI TOP ---------- */
+let pg = null;
+function startPairs() {
+  stopAll();
+  const used = new Set(), pairs = [];
+  while (pairs.length < 6) {
+    const [t, a] = makeQuestion(1);
+    if (used.has(t) || used.has("v" + a)) continue;
+    used.add(t); used.add("v" + a); pairs.push([t, String(a)]);
+  }
+  const cards = [];
+  pairs.forEach((p, i) => { cards.push({ id: i, label: p[0] }); cards.push({ id: i, label: p[1] }); });
+  pg = { cards: shuffle(cards), open: [], matched: 0, moves: 0, lock: false, t0: performance.now() };
+  againFn = startPairs; show("pPlay"); pgRender();
+  pgTimer = setInterval(() => { $("#pTime").textContent = Math.floor((performance.now() - pg.t0) / 1000); }, 500);
+}
+function pgRender() {
+  const box = $("#pCards"); box.innerHTML = "";
+  pg.cards.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "pc" + (c.m ? " m" : c.open ? " open" : "");
+    b.textContent = c.m || c.open ? c.label : "?";
+    b.onclick = () => pgTap(i); box.appendChild(b);
+  });
+  $("#pMoves").textContent = pg.moves;
+}
+function pgTap(i) {
+  if (!pg || pg.lock) return;
+  const c = pg.cards[i]; if (c.m || c.open) return;
+  c.open = true; pg.open.push(i); buzz("tap");
+  if (pg.open.length === 2) {
+    pg.moves++;
+    const [a, b] = pg.open;
+    if (pg.cards[a].id === pg.cards[b].id) {
+      pg.cards[a].m = pg.cards[b].m = true; pg.matched++; pg.open = []; buzz("ok");
+      pgRender();
+      if (pg.matched === 6) pgFinish();
+    } else {
+      pg.lock = true; pgRender(); buzz("bad");
+      setTimeout(() => {
+        pg.cards[a].open = pg.cards[b].open = false; pg.open = []; pg.lock = false; pgRender();
+      }, 800);
+    }
+  } else pgRender();
+}
+function pgFinish() {
+  clearInterval(pgTimer); pgTimer = null;
+  const b = store.get("bestPairs", 0), isNew = !b || pg.moves < b;
+  if (isNew) store.set("bestPairs", pg.moves);
+  const sec = Math.floor((performance.now() - pg.t0) / 1000);
+  setTimeout(() => showResult("🃏 Hamma juft topildi!", pg.moves + " yurish", "Vaqt: " + sec + " soniya",
+    isNew ? "🎉 Yangi rekord!" : "🏅 Eng yaxshi: " + b + " yurish"), 500);
+}
+
+/* ---------- RAQAM TOPISH ---------- */
+const TRIES = 8;
+let ng = null;
+function marks(secret, guess) {
+  const res = ["x", "x", "x", "x"], left = {};
+  for (let i = 0; i < 4; i++) {
+    if (guess[i] === secret[i]) res[i] = "g";
+    else left[secret[i]] = (left[secret[i]] || 0) + 1;
+  }
+  for (let i = 0; i < 4; i++) {
+    if (res[i] === "x" && left[guess[i]] > 0) { res[i] = "y"; left[guess[i]]--; }
+  }
+  return res;
+}
+function startNum() {
+  stopAll();
+  ng = { secret: String(R(1000, 9999)), tries: [], cur: "", over: false, keys: {} };
+  $("#nNew").style.display = "none"; $("#nMsg").textContent = "";
+  buildPad(); renderNum(); show("nPlay");
+}
+function buildPad() {
+  const pad = $("#nPad"); pad.innerHTML = "";
+  const add = k => {
+    const b = document.createElement("button");
+    b.className = "key" + (k === "OK" ? " act" : ""); b.textContent = k; b.dataset.k = k;
+    b.onclick = () => press(k); pad.appendChild(b);
+  };
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].forEach(add); add("⌫"); add("OK");
+}
+function renderNum() {
+  const board = $("#nBoard"); board.innerHTML = "";
+  for (let r = 0; r < TRIES; r++) {
+    const row = document.createElement("div"); row.className = "brow";
+    const t = ng.tries[r];
+    for (let c = 0; c < 4; c++) {
+      const d = document.createElement("div"); d.className = "tile";
+      if (t) { d.textContent = t.guess[c]; d.classList.add(t.m[c]); }
+      else if (r === ng.tries.length && !ng.over) {
+        d.textContent = ng.cur[c] || "";
+        if (c === ng.cur.length) d.classList.add("cur");
+      }
+      row.appendChild(d);
+    }
+    board.appendChild(row);
+  }
+  document.querySelectorAll("#nPad .key").forEach(b => {
+    b.classList.remove("g", "y", "x");
+    const s = ng.keys[b.dataset.k]; if (s) b.classList.add(s);
+  });
+}
+function press(k) {
+  if (!ng || ng.over) return;
+  buzz("tap");
+  if (k === "⌫") ng.cur = ng.cur.slice(0, -1);
+  else if (k === "OK") return submitNum();
+  else if (ng.cur.length < 4) ng.cur += k;
+  $("#nMsg").textContent = ""; renderNum();
+}
+function submitNum() {
+  if (ng.cur.length < 4) { $("#nMsg").textContent = "4 ta raqam kiriting"; buzz("bad"); return; }
+  if (ng.tries.some(t => t.guess === ng.cur)) { $("#nMsg").textContent = "Bu sonni allaqachon yuborgansiz"; buzz("bad"); return; }
+  const m = marks(ng.secret, ng.cur);
+  ng.tries.push({ guess: ng.cur, m });
+  const rank = { x: 1, y: 2, g: 3 };
+  for (let i = 0; i < 4; i++) {
+    const d = ng.cur[i];
+    if (!ng.keys[d] || rank[m[i]] > rank[ng.keys[d]]) ng.keys[d] = m[i];
+  }
+  const won = ng.cur === ng.secret, n = ng.tries.length;
+  ng.cur = "";
+  if (won) {
+    ng.over = true; buzz("ok");
+    const b = store.get("bestNum", 0);
+    if (!b || n < b) store.set("bestNum", n);
+    $("#nMsg").textContent = "🎉 Topdingiz! " + n + " ta urinishda.";
+  } else if (n >= TRIES) {
+    ng.over = true; buzz("bad"); $("#nMsg").textContent = "😕 Son " + ng.secret + " edi.";
+  } else $("#nMsg").textContent = "Qolgan urinishlar: " + (TRIES - n);
+  if (ng.over) $("#nNew").style.display = "block";
+  renderNum();
+}
+$("#nNew").onclick = startNum;
+document.addEventListener("keydown", e => {
+  if (current !== "nPlay") return;
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  else if (e.key === "Backspace") press("⌫");
+  else if (e.key === "Enter") press("OK");
+});
+
+/* ---------- SHAXMAT (interfeys) ---------- */
+const GL = { K: "♚︎", Q: "♛︎", R: "♜︎", B: "♝︎", N: "♞︎", P: "♟︎" };
+const CHESS_LV = { 1: { name: "🟢 Oson", depth: 1, noise: 160 }, 2: { name: "🟡 O'rta", depth: 2, noise: 25 }, 3: { name: "🔴 Qiyin", depth: 3, noise: 6 } };
+let ch = null, chSel = -1, chLevel = 2, chBusy = false, chLast = null, chOver = false;
+
+function chStart(level) {
+  chLevel = level; ch = new Chess(); chSel = -1; chBusy = false; chLast = null; chOver = false;
+  $("#cLv").textContent = CHESS_LV[level].name;
+  show("cPlay"); chRender(); chStatus();
+}
+function chRender() {
+  const el = $("#cBoard"); el.innerHTML = "";
+  const targets = new Map();
+  if (chSel >= 0) ch.legal().filter(m => m.f === chSel).forEach(m => targets.set(m.t, m));
+  const chk = ch.inCheck() ? ch.b.indexOf(ch.turn === "w" ? "K" : "k") : -1;
+  for (let i = 0; i < 64; i++) {
+    const d = document.createElement("div"), r = i >> 3, c = i & 7, p = ch.b[i];
+    d.className = "sq " + ((r + c) % 2 ? "d" : "l");
+    if (i === chSel) d.classList.add("sel");
+    if (chLast && (i === chLast.f || i === chLast.t)) d.classList.add("last");
+    if (i === chk) d.classList.add("chk");
+    if (p) { d.textContent = GL[p.toUpperCase()]; d.classList.add(isW(p) ? "pw" : "pb"); }
+    if (targets.has(i)) {
+      if (p) d.classList.add("cap");
+      else { const dot = document.createElement("span"); dot.className = "dot"; d.appendChild(dot); }
+    }
+    d.onclick = () => chTap(i);
+    el.appendChild(d);
+  }
+}
+function chStatus() {
+  const s = ch.status(), msg = $("#cMsg");
+  if (s === "mate") {
+    chOver = true;
+    if (ch.turn === "b") {
+      store.set("chessWins", store.get("chessWins", 0) + 1); buzz("ok");
+      msg.textContent = "🏆 Mat! Siz g'alaba qozondingiz!";
+    } else { buzz("bad"); msg.textContent = "😔 Mat. Bot g'alaba qozondi."; }
+  } else if (s !== "play") {
+    chOver = true; msg.textContent = s === "stalemate" ? "🤝 Pat. Durang." : "🤝 Durang.";
+  } else if (ch.turn === "w") msg.textContent = ch.inCheck() ? "⚠️ Shoh! Sizning yurishingiz" : "Sizning yurishingiz";
+  else msg.textContent = "🤔 Bot o'ylayapti...";
+  return chOver;
+}
+function chTap(i) {
+  if (chBusy || chOver || ch.turn !== "w") return;
+  const p = ch.b[i];
+  if (chSel >= 0) {
+    const mv = ch.legal().filter(m => m.f === chSel && m.t === i);
+    if (mv.length) { chPlay(mv.find(m => !m.promo || m.promo === "Q") || mv[0]); return; }
+  }
+  if (p && isW(p)) { chSel = i; buzz("tap"); } else chSel = -1;
+  chRender();
+}
+function chPlay(m) {
+  ch.make(m); chLast = m; chSel = -1; buzz(m.cap ? "bad" : "tap");
+  chRender();
+  if (!chStatus()) chBot();
+}
+function chBot() {
+  chBusy = true; const game = ch;
+  setTimeout(() => {
+    if (ch !== game) return;
+    const cfg = CHESS_LV[chLevel], m = game.bestMove(cfg.depth, cfg.noise);
+    if (m) { game.make(m); chLast = m; }
+    chBusy = false; chRender(); chStatus();
+  }, 60);
+}
+function chUndo() {
+  if (!ch || chBusy || !ch.stack.length) return;
+  const n = ch.turn === "w" ? 2 : 1;
+  for (let k = 0; k < n && ch.stack.length; k++) ch.undo();
+  chLast = ch.stack.length ? ch.stack[ch.stack.length - 1].m : null;
+  chOver = false; chSel = -1; chRender(); chStatus();
+}
+document.querySelectorAll("#cLevel .lv").forEach(b => b.onclick = () => chStart(+b.dataset.c));
+$("#cNew").onclick = () => chStart(chLevel);
+$("#cUndo").onclick = chUndo;
+
+renderMenu();
+</script>
+</body>
+</html>
