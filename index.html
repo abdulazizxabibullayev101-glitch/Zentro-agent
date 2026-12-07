@@ -1,1836 +1,1763 @@
-```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ZentroAgent — Matematik O'yinlar</title>
-  <!-- Telegram WebApp SDK -->
+  <title>AbyssArcade — 108+ Cloud Mini Games</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #040914;
-      --bg-mid: #08142b;
-      --bg-card: rgba(13, 30, 62, 0.68);
+      --bg-void: #03060f;
+      --bg-abyss: #070e21;
+      --bg-card: rgba(10, 20, 44, 0.86);
+      --border-dim: rgba(56, 139, 253, 0.18);
+      --border-glow: rgba(96, 165, 250, 0.48);
+      --text-main: #eef4ff;
+      --text-muted: #8ea4cc;
+      --accent: #3b82f6;
+      --accent-cyan: #22d3ee;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --cloud-speed: 52s;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    body.theme-ocean {
+      --bg-void: #020813;
+      --bg-abyss: #05162b;
+      --bg-card: rgba(7, 26, 48, 0.88);
+      --border-dim: rgba(34, 211, 238, 0.2);
+      --accent: #0ea5e9;
       --accent-cyan: #38bdf8;
-      --accent-blue: #3b82f6;
-      --accent-indigo: #6366f1;
+    }
+
+    body.theme-quantum {
+      --bg-void: #010206;
+      --bg-abyss: #060914;
+      --bg-card: rgba(9, 13, 28, 0.9);
+      --border-dim: rgba(99, 102, 241, 0.22);
+      --accent: #6366f1;
+      --accent-cyan: #38bdf8;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at 20% 10%, #0d254c 0%, #061024 45%, #030711 100%);
-      color: #f0f6ff;
+    html, body {
+      background: radial-gradient(circle at 20% 0%, #0d214a 0%, var(--bg-abyss) 45%, var(--bg-void) 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
-      margin: 0;
+      padding-bottom: 90px;
     }
 
-    /* Animated Deep Ocean / Space Background */
-    .ocean-bg {
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.05ms !important;
+    }
+
+    .ambient-glow {
       position: fixed;
       inset: 0;
-      z-index: -1;
-      overflow: hidden;
       pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
-
-    .orb {
+    .glow-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(70px);
-      opacity: 0.35;
-      animation: driftOrb 18s ease-in-out infinite alternate;
+      filter: blur(85px);
+      opacity: 0.22;
+    }
+    .glow-1 { width: 280px; height: 280px; background: #1d4ed8; top: -60px; left: -60px; }
+    .glow-2 { width: 250px; height: 250px; background: #0891b2; bottom: 110px; right: -70px; }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
     }
 
-    .orb-1 {
-      width: 320px;
-      height: 320px;
-      background: #0284c7;
-      top: -80px;
-      left: -60px;
-    }
-
-    .orb-2 {
-      width: 280px;
-      height: 280px;
-      background: #1d4ed8;
-      bottom: 10%;
-      right: -70px;
-      animation-delay: -6s;
-    }
-
-    .orb-3 {
-      width: 240px;
-      height: 240px;
-      background: #0ea5e9;
-      top: 45%;
-      left: 30%;
-      opacity: 0.18;
-      animation-delay: -11s;
-    }
-
-    @keyframes driftOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(35px, 45px) scale(1.15); }
-    }
-
-    /* Floating Cloud Bubble Animations */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-7px) rotate(0.6deg); }
-    }
-
-    @keyframes floatAlt {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-9px) rotate(-0.6deg); }
-    }
-
-    .cloud-bubble {
-      background: linear-gradient(145deg, rgba(16, 39, 82, 0.82), rgba(9, 22, 48, 0.9));
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      box-shadow: 0 8px 24px rgba(2, 8, 23, 0.55), inset 0 1px 0 rgba(125, 211, 252, 0.18);
-      backdrop-filter: blur(12px);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .cloud-bubble:active {
-      transform: scale(0.96) !important;
-      border-color: rgba(56, 189, 248, 0.7);
-    }
-
-    .float-a { animation: floatSlow 4.2s ease-in-out infinite; }
-    .float-b { animation: floatAlt 4.9s ease-in-out infinite; }
-    .float-c { animation: floatSlow 5.5s ease-in-out infinite; }
-
-    /* Top 5 Horizontal Scrollbar Hide */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Glass Panel */
-    .glass-panel {
-      background: rgba(10, 24, 52, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      backdrop-filter: blur(14px);
-    }
-
-    /* Chess Board */
-    .chess-cell {
-      aspect-ratio: 1 / 1;
+    .topbar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 1.55rem;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .chess-light { background: #1e3a6e; }
-    .chess-dark { background: #0f2144; }
-    .chess-selected { background: #0284c7 !important; box-shadow: inset 0 0 0 2px #7dd3fc; }
-    .chess-hint { position: relative; }
-    .chess-hint::after {
-      content: '';
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(56, 189, 248, 0.75);
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(6, 12, 28, 0.88);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 11px 14px;
+      backdrop-filter: blur(14px);
+      margin-bottom: 12px;
     }
 
-    /* Custom Scroll */
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 99px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #1e3a8a, #080e20);
+      border: 1px solid var(--border-glow);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.28);
+    }
+
+    .brand h1 { font-size: 15.5px; font-weight: 800; }
+    .brand p { font-size: 11px; color: var(--text-muted); }
+
+    .header-pills { display: flex; align-items: center; gap: 7px; }
+
+    .pill {
+      background: rgba(14, 28, 60, 0.92);
+      border: 1px solid var(--border-dim);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      margin-bottom: 13px;
+      backdrop-filter: blur(12px);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .section-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* TOP 5 O'YINLAR */
+    .top5-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .top5-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top5-card:first-child { grid-column: span 2; }
+    }
+
+    .top5-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(22, 45, 92, 0.92), rgba(6, 12, 28, 0.98));
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .top5-card:hover { transform: translateY(-2px); border-color: var(--accent-cyan); }
+
+    .rank-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.25);
+      color: #bfdbfe;
+    }
+    .top5-card:nth-child(1) .rank-badge {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fde68a;
+    }
+
+    .top5-name { font-size: 11.5px; font-weight: 700; line-height: 1.2; }
+    .top5-meta { font-size: 10px; color: var(--accent-cyan); font-weight: 600; }
+
+    /* BULUTDEK SUZUVCHI LENTALAR */
+    .cloud-rail-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(5, 10, 24, 0.96), rgba(11, 25, 56, 0.72), rgba(5, 10, 24, 0.96));
+      border: 1px solid rgba(56, 139, 253, 0.22);
+      padding: 11px 0;
+    }
+    .cloud-rail-wrap::before,
+    .cloud-rail-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 24px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .cloud-rail-wrap::before { left: 0; background: linear-gradient(to right, rgba(5, 10, 24, 0.96), transparent); }
+    .cloud-rail-wrap::after { right: 0; background: linear-gradient(to left, rgba(5, 10, 24, 0.96), transparent); }
+
+    .cloud-track {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: max-content;
+      padding-left: 12px;
+      animation: driftLeft var(--cloud-speed) linear infinite;
+    }
+    .cloud-rail-wrap:hover .cloud-track,
+    .cloud-rail-wrap:active .cloud-track {
+      animation-play-state: paused;
+    }
+    .cloud-track.paused { animation-play-state: paused !important; }
+
+    @keyframes driftLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .cloud-item {
+      flex: 0 0 auto;
+      min-width: 162px;
+      background: radial-gradient(circle at 28% 20%, rgba(30, 64, 175, 0.48), rgba(7, 14, 32, 0.96));
+      border: 1px solid rgba(125, 211, 252, 0.26);
+      border-radius: 26px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 18px rgba(2, 6, 23, 0.55);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .cloud-item:hover { transform: translateY(-2px) scale(1.02); border-color: var(--accent-cyan); }
+
+    .cloud-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(14, 30, 68, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .cloud-title { font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .cloud-plays { font-size: 10px; color: #7dd3fc; }
+
+    /* BARCHA 108 O'YINLAR UCHUN BULUTLI OQIMLAR */
+    .stream-group {
+      margin-bottom: 12px;
+    }
+    .stream-group:last-child { margin-bottom: 0; }
+    .stream-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #bfdbfe;
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(6, 12, 28, 0.95);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .search-input:focus { border-color: var(--accent-cyan); }
+
+    /* DARAJA TANLAGICH */
+    .diff-segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(4, 9, 22, 0.92);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-dim);
+    }
+    .diff-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .diff-btn span { font-size: 10px; font-weight: 500; opacity: 0.85; }
+    .diff-btn.active[data-diff="easy"] { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
+    .diff-btn.active[data-diff="medium"] { background: rgba(59, 130, 246, 0.24); border-color: rgba(96, 165, 250, 0.6); color: #93c5fd; }
+    .diff-btn.active[data-diff="hard"] { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.6); color: #fca5a5; }
+
+    /* NASTROYKA QATORLARI */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(56, 139, 253, 0.12);
+    }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .setting-info h4 { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    .setting-info p { font-size: 11px; color: var(--text-muted); }
+
+    .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { display: none; }
+    .slider {
+      position: absolute; inset: 0;
+      background: #142240;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; top: 3px;
+      background: #cbd5e1;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: linear-gradient(135deg, #2563eb, #0891b2); border-color: #7dd3fc; }
+    .switch input:checked + .slider::before { transform: translateX(20px); background: #fff; }
+
+    .select-box {
+      background: #081229;
+      color: var(--text-main);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* PROFIL */
+    .profile-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .avatar-box {
+      width: 62px; height: 62px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #1d4ed8, #0891b2);
+      border: 2px solid rgba(125, 211, 252, 0.55);
+      display: grid; place-items: center;
+      font-size: 26px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .xp-bar-bg {
+      width: 100%; height: 9px;
+      background: rgba(12, 24, 52, 0.95);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22d3ee); }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .stat-box { background: rgba(7, 15, 34, 0.92); border: 1px solid var(--border-dim); border-radius: 14px; padding: 11px; }
+    .stat-box .lbl { font-size: 11px; color: var(--text-muted); }
+    .stat-box .val { font-size: 17px; font-weight: 800; color: var(--accent-cyan); margin-top: 2px; }
+    .badges-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .badge-chip { background: rgba(14, 28, 60, 0.92); border: 1px solid rgba(96, 165, 250, 0.32); border-radius: 11px; padding: 6px 10px; font-size: 11px; font-weight: 600; }
+    .badge-chip.locked { opacity: 0.4; border-style: dashed; }
+
+    /* O'YIN ARENASI VA ICHIDAGI SUZUVCHI BULUTLAR */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 14, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .game-modal {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(170deg, #0b1836, #050a18);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .close-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #fff;
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .arena {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #0e224d 0%, #040917 85%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 295px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    /* Arena ichidagi bulutdek suzuvchi tumanliklar */
+    .arena-clouds {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .a-cloud {
+      position: absolute;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.14), rgba(30, 64, 175, 0.04) 70%, transparent);
+      filter: blur(2px);
+      animation: arenaCloudDrift linear infinite;
+    }
+    .a-cloud.c1 { width: 150px; height: 46px; top: 18%; animation-duration: 24s; }
+    .a-cloud.c2 { width: 190px; height: 54px; top: 52%; animation-duration: 32s; animation-delay: -9s; }
+    .a-cloud.c3 { width: 130px; height: 38px; top: 76%; animation-duration: 21s; animation-delay: -4s; }
+
+    @keyframes arenaCloudDrift {
+      0% { transform: translateX(340px); }
+      100% { transform: translateX(-260px); }
+    }
+
+    .arena-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .arena-hud {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      background: rgba(5, 11, 26, 0.72);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 139, 253, 0.2);
+    }
+
+    /* Kosmik ovchi maydoni */
+    .space-field {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      border-radius: 14px;
+      background: rgba(3, 8, 20, 0.65);
+      border: 1px dashed rgba(96, 165, 250, 0.22);
+      overflow: hidden;
+    }
+
+    .fly-target {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      cursor: pointer;
+      transition: left 0.35s ease, top 0.35s ease, transform 0.1s ease;
+    }
+    .fly-target.good {
+      background: radial-gradient(circle at 30% 30%, #67e8f9, #2563eb 70%);
+      border: 2px solid #bae6fd;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.55);
+    }
+    .fly-target.bomb {
+      background: radial-gradient(circle at 30% 30%, #fca5a5, #dc2626 70%);
+      border: 2px solid #fecaca;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+    }
+
+    /* Simon xotira kataklari */
+    .simon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      gap: 9px;
+      margin: 6px auto;
+    }
+    .simon-pad {
+      width: 64px; height: 64px;
+      border-radius: 14px;
+      background: rgba(15, 31, 68, 0.9);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.12s ease;
+    }
+    .simon-pad.lit {
+      background: radial-gradient(circle, #67e8f9, #2563eb);
+      border-color: #fff;
+      transform: scale(1.06);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.8);
+    }
+
+    /* Juftlik kartalari */
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 56px);
+      gap: 8px;
+      margin: 4px auto;
+    }
+    .pair-card {
+      width: 56px; height: 56px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #173069, #09142e);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .pair-card.open {
+      background: rgba(14, 116, 144, 0.45);
+      border-color: #38bdf8;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .choice-btn {
+      background: rgba(15, 31, 68, 0.95);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #fff;
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .choice-btn:hover { border-color: var(--accent-cyan); }
+
+    .reflex-pad {
+      width: 100%;
+      height: 155px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 696px;
+      background: rgba(5, 11, 25, 0.94);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      border-radius: 20px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      backdrop-filter: blur(16px);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-btn.active {
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.35), rgba(8, 145, 178, 0.25));
+      color: #fff;
+      border: 1px solid rgba(125, 211, 252, 0.38);
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(9, 22, 52, 0.96);
+      border: 1px solid var(--accent-cyan);
+      color: #e0f2fe;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
-<body class="pb-10">
-
-  <!-- Deep Blue Animated Background -->
-  <div class="ocean-bg">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-    <canvas id="starCanvas" class="w-full h-full opacity-50"></canvas>
+<body>
+  <div class="ambient-glow">
+    <div class="glow-orb glow-1"></div>
+    <div class="glow-orb glow-2"></div>
   </div>
 
-  <!-- MAIN HUB VIEW -->
-  <div id="hubView" class="max-w-xl mx-auto px-4 pt-4">
+  <div class="toast" id="toast"></div>
 
-    <!-- Header -->
-    <header class="flex items-center justify-between mb-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-extrabold text-lg shadow-lg shadow-sky-500/10">Z</span>
-          <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-200 to-cyan-400 bg-clip-text text-transparent">
-            ZentroAgent
-          </h1>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">🌌</div>
+        <div>
+          <h1>AbyssArcade</h1>
+          <p id="gamesCountLabel">108 ta o'yin • Bulutli oqim</p>
         </div>
-        <p class="text-xs text-sky-200/70 mt-0.5">30 ta intellektual va matematik o'yinlar</p>
       </div>
-
-      <div class="text-right glass-panel px-3 py-1.5 rounded-2xl">
-        <div class="text-[10px] uppercase tracking-wider text-sky-300/70">Jami vaqt</div>
-        <div id="totalPlaytimeBadge" class="text-xs font-bold text-cyan-300">0 daq</div>
+      <div class="header-pills">
+        <div class="pill" id="topDiffPill">🔵 O'rta</div>
+        <div class="pill" id="topScorePill">🏆 0</div>
       </div>
     </header>
 
-    <!-- TOP 5 ENG QIZIQ O'YINLAR (Most Played) -->
-    <section class="mb-5">
-      <div class="flex items-center justify-between mb-2.5">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
-          <span>🔥</span> Top 5 eng qiziq o'yinlar
-        </h2>
-        <span class="text-[11px] text-sky-300/60">Vaqt bo'yicha reyting</span>
-      </div>
-
-      <div id="top5Container" class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
-        <!-- Rendered dynamically by JS -->
-      </div>
-    </section>
-
-    <!-- Search & View Mode Controls -->
-    <section class="mb-4 space-y-2.5">
-      <div class="flex gap-2">
-        <div class="relative flex-1">
-          <input id="searchInput" type="text" placeholder="O'yin qidirish (masalan: Shaxmat, Foiz...)"
-            class="w-full bg-slate-900/75 border border-sky-400/25 rounded-2xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-sky-300/40 focus:outline-none focus:border-cyan-400" />
-          <span class="absolute left-3 top-2.5 text-sky-400/70 text-sm">🔍</span>
+    <!-- 1. O'YINLAR -->
+    <main class="view active" id="view-games">
+      <!-- TOP 5 -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-title">👑 O'yinlar TOP-5ligi</div>
+          <div class="section-sub">Eng yuqori rekordlar</div>
         </div>
-        <button id="viewToggleBtn" onclick="toggleLayoutMode()"
-          class="glass-panel px-3.5 py-2 rounded-2xl text-xs font-semibold text-cyan-300 hover:border-cyan-400/60 active:scale-95 transition flex items-center gap-1.5 shrink-0">
-          <span id="viewToggleIcon">☁️</span>
-          <span id="viewToggleText">Bulut</span>
-        </button>
+        <div class="top5-grid" id="top5Grid"></div>
+      </section>
+
+      <!-- ENG KO'P O'YNALGANLAR (BULUTDEK CHAPGA YURADI) -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-title">☁️ Eng ko'p o'ynalgan o'yinlar</div>
+          <div class="section-sub" id="cloudStatusLabel">Chapga sekin suzmoqda</div>
+        </div>
+        <div class="cloud-rail-wrap">
+          <div class="cloud-track" id="cloudTrack"></div>
+        </div>
+      </section>
+
+      <!-- BARCHA 108 O'YINLAR (BULUTLI OQIMLARDA) -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-title">🎮 Barcha 108 ta o'yin</div>
+          <div class="section-sub" id="filteredCountLabel">6 ta bulut oqimi</div>
+        </div>
+
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="108 ta o'yin ichidan qidiring (masalan: Snayper, Simon, Kosmos, Math...)"
+        />
+
+        <div id="allCloudsContainer"></div>
+      </section>
+    </main>
+
+    <!-- 2. NASTROYKA -->
+    <section class="view" id="view-settings">
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">🎯 O'yinlar darajasi</div>
+          <div class="section-sub">3 ta daraja</div>
+        </div>
+        <div class="diff-segmented">
+          <button class="diff-btn" data-diff="easy">🟢 Oson<span>Sekin • 1x ball</span></button>
+          <button class="diff-btn" data-diff="medium">🔵 O'rta<span>Me'yor • 1.5x ball</span></button>
+          <button class="diff-btn" data-diff="hard">🔴 Qiyin<span>Tez • 2.2x ball</span></button>
+        </div>
       </div>
 
-      <!-- Category Pills -->
-      <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button data-cat="all" class="cat-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25 shrink-0">Barchasi (30)</button>
-        <button data-cat="asosiy" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold glass-panel text-sky-200 shrink-0">⭐ Asosiy</button>
-        <button data-cat="tezkor" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold glass-panel text-sky-200 shrink-0">⚡ Tezkor</button>
-        <button data-cat="mantiq" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold glass-panel text-sky-200 shrink-0">🧠 Mantiq</button>
-        <button data-cat="xotira" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold glass-panel text-sky-200 shrink-0">🎯 Xotira</button>
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">⚙️ Kengaytirilgan imkoniyatlar</div>
+          <div class="section-sub">To'liq nazorat</div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>🎨 To'q ko'k / Qora palitra</h4>
+            <p>Ko'zga yoqadigan tungi rang ohangi</p>
+          </div>
+          <select class="select-box" id="optTheme">
+            <option value="abyss">Zulmat Ko'k</option>
+            <option value="ocean">Chuqur Okean</option>
+            <option value="quantum">Kvant Qora</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>☁️ Bulutlar suzish tezligi</h4>
+            <p>Barcha bulutli o'yin oqimlari tezligi</p>
+          </div>
+          <select class="select-box" id="optCloudSpeed">
+            <option value="76s">Juda sekin (Bulut)</option>
+            <option value="52s">Sekin (Standart)</option>
+            <option value="30s">Yengil tez</option>
+            <option value="paused">To'xtatilgan</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>🎵 Ovoz tembri</h4>
+            <p>O'yin effektlari ovoz uslubi</p>
+          </div>
+          <select class="select-box" id="optToneStyle">
+            <option value="sine">Kosmik yumshoq</option>
+            <option value="triangle">Klassik arkada</option>
+            <option value="square">Retro 8-bit</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>🔊 Ovoz effektlari</h4>
+            <p>Bosish, kombo va yutuq tovushlari</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="optSound" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>📳 Vibratsiya (Haptic)</h4>
+            <p>Nishon urilganda va kombo paytida tebranish</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="optHaptic" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>💀 Hardcore xato jarimasi</h4>
+            <p>Xato bosilganda balldan -10 ayirish</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="optHardcore" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>⏭️ Avto-keyingi o'yin</h4>
+            <p>O'yin tugagach 3 soniyada keyingi o'yinga o'tish</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="optAutoNext" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>✨ Animatsiyalar va suzish</h4>
+            <p>Arena va sahifadagi silliq harakatlar</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="optAnimations" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>📱 To'liq ekran (Expand)</h4>
+            <p>Telegram Mini App oynasini maksimal ochish</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="optExpand" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>✏️ O'yinchi taxallusini o'zgartirish</h4>
+            <p>Profilda ko'rinadigan shaxsiy ism</p>
+          </div>
+          <button class="btn-primary" id="btnEditNick">Tahrirlash</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4>🗑️ Barcha statistikani tozalash</h4>
+            <p>Ballar, rekordlar va o'ynash sonini nollash</p>
+          </div>
+          <button class="btn-danger" id="btnResetStats">Tozalash</button>
+        </div>
       </div>
     </section>
 
-    <!-- FLOATING CLOUD / LIST GAMES CONTAINER -->
-    <section>
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-semibold text-sky-300/75" id="cloudSectionTitle">☁️ Bulutli tanlov — istalgan o'yinni bosing</span>
-        <span class="text-[11px] text-sky-400/60" id="gamesCountLabel">30 ta o'yin</span>
+    <!-- 3. PROFIL -->
+    <section class="view" id="view-profile">
+      <div class="section-card">
+        <div class="profile-hero">
+          <div class="avatar-box" id="profileAvatar">A</div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h2 id="profileName" style="font-size:17px; font-weight:800;">O'yinchi</h2>
+              <span class="pill" id="profileRankBadge">Lv.1 Yangi</span>
+            </div>
+            <p id="profileUsername" style="font-size:12px; color:var(--text-muted); margin-top:2px;">@player</p>
+            <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpFill" style="width:10%;"></div></div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;" id="xpText">0 / 250 XP</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box"><div class="lbl">Jami ball</div><div class="val" id="statTotalScore">0</div></div>
+          <div class="stat-box"><div class="lbl">O'ynalgan o'yinlar</div><div class="val" id="statTotalPlays">0</div></div>
+          <div class="stat-box"><div class="lbl">Sevimli o'yin</div><div class="val" id="statFavGame" style="font-size:13px;">Hali yo'q</div></div>
+          <div class="stat-box"><div class="lbl">Joriy daraja</div><div class="val" id="statDiff" style="font-size:14px;">O'rta</div></div>
+        </div>
       </div>
 
-      <div id="gamesContainer" class="flex flex-wrap justify-center gap-3 pt-1">
-        <!-- 30 Floating Game Bubbles Rendered Here -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">🏅 Yutuqlar (Badges)</div>
+          <div class="section-sub" id="badgesCount">0 / 6 ochilgan</div>
+        </div>
+        <div class="badges-wrap" id="badgesWrap"></div>
       </div>
     </section>
   </div>
 
-  <!-- ACTIVE GAME SCREEN MODAL -->
-  <div id="gameModal" class="fixed inset-0 z-50 hidden flex-col bg-[#040a17]/95 backdrop-blur-xl">
-    <!-- Top Bar -->
-    <div class="max-w-xl w-full mx-auto px-4 py-3 flex items-center justify-between border-b border-sky-400/15">
-      <button onclick="closeGame()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs font-semibold active:scale-95">
-        ← Orqaga
-      </button>
-      <div class="text-center">
-        <h3 id="modalGameTitle" class="text-sm font-bold text-white">O'yin nomi</h3>
-        <p id="modalGameRecord" class="text-[11px] text-cyan-300">Rekord: 0</p>
+  <!-- O'YIN ARENASI MODALI -->
+  <div class="modal-backdrop" id="gameModal">
+    <div class="game-modal">
+      <div class="modal-head">
+        <div>
+          <div id="modalGameTitle" style="font-size:15.5px; font-weight:800;">O'yin</div>
+          <div id="modalGameSub" style="font-size:11px; color:var(--text-muted);">Daraja • Janr</div>
+        </div>
+        <button class="close-btn" id="closeModalBtn">✕</button>
       </div>
-      <div class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-sky-500/25 text-xs font-mono text-cyan-300" id="sessionTimerDisplay">
-        00:00
+      <div class="arena">
+        <div class="arena-clouds">
+          <div class="a-cloud c1"></div>
+          <div class="a-cloud c2"></div>
+          <div class="a-cloud c3"></div>
+        </div>
+        <div class="arena-content" id="gameArena"></div>
       </div>
-    </div>
-
-    <!-- Playable Area -->
-    <div id="gameStage" class="flex-1 overflow-y-auto max-w-xl w-full mx-auto px-4 py-4 flex flex-col justify-between">
-      <!-- Dynamic game content injected here -->
     </div>
   </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="games"><span>🎮</span><span>O'yinlar</span></button>
+    <button class="nav-btn" data-tab="settings"><span>⚙️</span><span>Nastroyka</span></button>
+    <button class="nav-btn" data-tab="profile"><span>👤</span><span>Profil</span></button>
+  </nav>
 
   <script>
-    // Telegram WebApp Initialization
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      tg.setHeaderColor('#040914');
-      tg.setBackgroundColor('#040914');
-    }
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) tg.ready();
 
-    function haptic(type = 'light') {
-      try {
-        if (tg?.HapticFeedback) {
-          if (type === 'success' || type === 'error') {
-            tg.HapticFeedback.notificationOccurred(type);
-          } else {
-            tg.HapticFeedback.impactOccurred(type);
-          }
-        }
-      } catch (e) {}
-    }
+    const STORAGE_KEY = "abyss_arcade_v2_state";
 
-    // Subtle Floating Particles on Canvas
-    (function initParticles() {
-      const canvas = document.getElementById('starCanvas');
-      const ctx = canvas.getContext('2d');
-      let w, h, dots = [];
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      }
-      window.addEventListener('resize', resize);
-      resize();
-      for (let i = 0; i < 42; i++) {
-        dots.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: Math.random() * 1.8 + 0.5,
-          vx: (Math.random() - 0.5) * 0.25,
-          vy: -Math.random() * 0.3 - 0.1
-        });
-      }
-      function loop() {
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
-        dots.forEach(d => {
-          d.x += d.vx;
-          d.y += d.vy;
-          if (d.y < 0) d.y = h;
-          if (d.x < 0) d.x = w;
-          if (d.x > w) d.x = 0;
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        requestAnimationFrame(loop);
-      }
-      loop();
-    })();
-
-    // ==========================================
-    // 30 GAMES CATALOG (7 Original + 23 New)
-    // ==========================================
-    const GAMES = [
-      // --- 7 ORIGINAL GAMES FROM SCREENSHOTS ---
-      { id: 'chess', title: 'Shaxmat', desc: "Bot bilan o'ynang, 3 daraja", icon: '♟️', cat: 'asosiy', unit: "G'alabalar", defaultTime: 420 },
-      { id: 'quick_math', title: 'Tez hisob', desc: '10 ta misol, tez javob bering', icon: '🧮', cat: 'asosiy', unit: 'Rekord', defaultTime: 360 },
-      { id: 'guess_num', title: 'Raqam topish', desc: '4 xonali sonni 8 urinishda toping', icon: '🎯', cat: 'asosiy', unit: 'Eng yaxshi urinish', lowerBetter: true, defaultTime: 310 },
-      { id: 'true_false', title: "Rost yoki yolg'on", desc: "30 soniyada tenglik to'g'rimi?", icon: '✅', cat: 'asosiy', unit: 'Rekord', defaultTime: 290 },
-      { id: 'sequence', title: 'Ketma-ketlik', desc: 'Keyingi sonni toping', icon: '🔢', cat: 'asosiy', unit: 'Rekord', defaultTime: 340 },
-      { id: 'bigger', title: 'Kattasini top', desc: '30 soniyada qaysi ifoda katta?', icon: '⚖️', cat: 'asosiy', unit: 'Rekord', defaultTime: 260 },
-      { id: 'pairs', title: 'Juftlarni top', desc: 'Misol va javobni juftlang', icon: '🃏', cat: 'xotira', unit: 'Eng kam yurish', lowerBetter: true, defaultTime: 280 },
-
-      // --- 23 NEW MATH & LOGIC GAMES ---
-      { id: 'find_op', title: 'Amalni top', desc: '+, -, ×, ÷ belgisini aniqlang', icon: '➕', cat: 'tezkor', unit: 'Rekord', defaultTime: 180 },
-      { id: 'equation', title: 'Tenglama yech', desc: 'X ning qiymatini toping', icon: '✖️', cat: 'mantiq', unit: 'Rekord', defaultTime: 210 },
-      { id: 'percent', title: 'Foiz hisobi', desc: 'Sonning foizini tez hisoblang', icon: '💯', cat: 'tezkor', unit: 'Rekord', defaultTime: 150 },
-      { id: 'sq_root', title: 'Kvadrat va ildiz', desc: 'Kvadrati yoki ildizini toping', icon: '📐', cat: 'tezkor', unit: 'Rekord', defaultTime: 140 },
-      { id: 'prime', title: 'Tub sonmi?', desc: 'Son tub yoki murakkab ekanini toping', icon: '🔍', cat: 'mantiq', unit: 'Rekord', defaultTime: 165 },
-      { id: 'modulo', title: 'Qoldiqni top', desc: "Bo'lishdagi qoldiqni aniqlang", icon: '➗', cat: 'tezkor', unit: 'Rekord', defaultTime: 120 },
-      { id: 'roman', title: 'Rim raqamlari', desc: "Rim raqamini o'nlikka o'giring", icon: '🏛️', cat: 'mantiq', unit: 'Rekord', defaultTime: 130 },
-      { id: 'binary', title: 'Ikkilik sanoq', desc: "0 va 1 kodini o'nlik songa o'giring", icon: '💻', cat: 'mantiq', unit: 'Rekord', defaultTime: 195 },
-      { id: 'average', title: "O'rta arifmetik", desc: "Berilgan sonlar o'rtachasini toping", icon: '📊', cat: 'tezkor', unit: 'Rekord', defaultTime: 110 },
-      { id: 'gcd', title: 'EKUB topish', desc: 'Ikki sonning eng katta umumiy bo‘luvchisi', icon: '🔗', cat: 'mantiq', unit: 'Rekord', defaultTime: 125 },
-      { id: 'geometry', title: 'Geometriya: Yuza', desc: 'Shakl yuzasi yoki perimetrini toping', icon: '🔷', cat: 'mantiq', unit: 'Rekord', defaultTime: 145 },
-      { id: 'clock_math', title: 'Soat va vaqt', desc: "Soatga daqiqa qo'shish masalalari", icon: '⏰', cat: 'mantiq', unit: 'Rekord', defaultTime: 135 },
-      { id: 'mini2048', title: '2048 Mini', desc: "Plitkalarni qo'shib 2048 ga yeting", icon: '🧊', cat: 'mantiq', unit: 'Eng yuqori ball', defaultTime: 250 },
-      { id: 'sudoku4', title: 'Sudoku 4×4', desc: '1 dan 4 gacha raqamlarni joylang', icon: '🧩', cat: 'mantiq', unit: "G'alabalar", defaultTime: 220 },
-      { id: 'magic_sq', title: 'Sehrli kvadrat', desc: "3×3 katakda yig'indini tenglang", icon: '✨', cat: 'mantiq', unit: "G'alabalar", defaultTime: 170 },
-      { id: 'num_mem', title: 'Raqamlar xotirasi', desc: "Ko'ringan sonni eslab yozing", icon: '🧠', cat: 'xotira', unit: 'Maks. xona', defaultTime: 205 },
-      { id: 'stroop', title: 'Stroop Rang-Son', desc: "So'z ma'nosi emas, rangini toping", icon: '🎨', cat: 'xotira', unit: 'Rekord', defaultTime: 175 },
-      { id: 'pyramid', title: 'Sonli piramida', desc: "Pastki sonlar yig'indisidan tepani toping", icon: '🔺', cat: 'mantiq', unit: 'Rekord', defaultTime: 155 },
-      { id: 'fractions', title: 'Kasrlar jangi', desc: 'Qaysi kasr qiymati katta?', icon: '🍕', cat: 'tezkor', unit: 'Rekord', defaultTime: 140 },
-      { id: 'powers', title: 'Darajalar', desc: '2ⁿ va 3ⁿ darajalarni tez toping', icon: '🚀', cat: 'tezkor', unit: 'Rekord', defaultTime: 160 },
-      { id: 'target_sum', title: "Yig'indi ovchisi", desc: 'Maqsadli songa mos sonlarni tanlang', icon: '🎰', cat: 'mantiq', unit: 'Rekord', defaultTime: 190 },
-      { id: 'fast_count', title: 'Tez sanash', desc: 'Ekrandagi shakllar sonini tez sanang', icon: '👁️', cat: 'xotira', unit: 'Rekord', defaultTime: 130 },
-      { id: 'scale_logic', title: 'Mantiqiy tarozi', desc: "Noma'lum og'irlik qiymatini toping", icon: '⚗️', cat: 'mantiq', unit: 'Rekord', defaultTime: 185 }
+    const STREAMS = [
+      { key: "Kosmos", label: "🚀 Kosmik Ovchi & Bomba", mode: "hunter", icon: "🛸" },
+      { key: "Xotira", label: "🧠 Simon Xotira Matrix", mode: "simon", icon: "💠" },
+      { key: "Refleks", label: "⚡ Refleks & Vaqt Snayperi", mode: "sniper", icon: "🎯" },
+      { key: "Aql & Math", label: "🧮 Tezkor Math & Kriptokod", mode: "crack", icon: "🔐" },
+      { key: "Arkada", label: "🃏 Juftlik & Rang Tuzog'i", mode: "pairs", icon: "🃏" },
+      { key: "Tezlik", label: "🌟 Chaqmoq Reaksiya", mode: "reflex", icon: "⚡" }
     ];
 
-    // ==========================================
-    // STORAGE & TIME TRACKING
-    // ==========================================
-    const STORAGE_KEY = 'zentro_agent_stats_v2';
+    const PREFIXES = [
+      "Kvant", "Zulmat", "Sokin", "Tezkor", "Nurlangan", "Bo'ron", "Yashirin", "Oqim",
+      "Kristal", "Orbita", "Vektor", "Soya", "Plazma", "Tizim", "Ko'lanka", "Shiddat",
+      "Chuqur", "Aql"
+    ];
 
-    function loadStats() {
+    const SUFFIXES = [
+      "Ovchi", "Matrix", "Snayper", "Kriptokod", "Juftlik", "Reaksiya", "Tahlil", "Tezlik",
+      "Uchqun", "Labirint", "Nazorat", "Aura", "Puls", "Tuzoq", "Tugun", "Qalqon",
+      "Kometa", "Ritmi"
+    ];
+
+    function generate108Games() {
+      const list = [];
+      for (let i = 1; i <= 108; i++) {
+        const st = STREAMS[(i - 1) % STREAMS.length];
+        const p = PREFIXES[(i * 3) % PREFIXES.length];
+        const s = SUFFIXES[(i * 5) % SUFFIXES.length];
+        const title = `${p} ${s} #${i}`;
+        const subModes = ["hunter", "simon", "sniper", "crack", "pairs", "reflex", "math", "stroop"];
+        const mode = i <= 8 ? subModes[i - 1] : subModes[(i * 7) % subModes.length];
+        list.push({
+          id: i,
+          title,
+          cat: st.key,
+          icon: st.icon,
+          mode
+        });
+      }
+      return list;
+    }
+
+    const GAMES = generate108Games();
+
+    const defaultState = {
+      difficulty: "medium",
+      theme: "abyss",
+      cloudSpeed: "52s",
+      toneStyle: "sine",
+      sound: true,
+      haptic: true,
+      hardcore: false,
+      autoNext: false,
+      animations: true,
+      expand: true,
+      customNick: "",
+      totalScore: 0,
+      totalPlays: 0,
+      scoresByGame: {},
+      playsByGame: {}
+    };
+
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      // Initialize with realistic baseline times so Top 5 is immediately lively,
-      // and every second the user plays updates dynamically!
-      const init = { records: {}, timeSpent: {} };
-      GAMES.forEach(g => {
-        init.timeSpent[g.id] = g.defaultTime;
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+    let searchQuery = "";
+    let currentGame = null;
+    let activeTimers = [];
+
+    function clearAllTimers() {
+      activeTimers.forEach((id) => {
+        clearInterval(id);
+        clearTimeout(id);
       });
-      return init;
+      activeTimers = [];
     }
 
-    let userStats = loadStats();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
 
-    function saveStats() {
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function playTone(freq = 560, duration = 0.08) {
+      if (!state.sound) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(userStats));
-      } catch (e) {}
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = state.toneStyle || "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+        setTimeout(() => ctx.close(), duration * 1000 + 60);
+      } catch {}
     }
 
-    function getRecord(gameId) {
-      return userStats.records[gameId] ?? 0;
+    function triggerHaptic(style = "light") {
+      if (!state.haptic || !tg || !tg.HapticFeedback) return;
+      try {
+        if (style === "success" || style === "warning" || style === "error") {
+          tg.HapticFeedback.notificationOccurred(style);
+        } else {
+          tg.HapticFeedback.impactOccurred(style);
+        }
+      } catch {}
     }
 
-    function updateRecord(gameId, val, lowerBetter = false) {
-      const prev = userStats.records[gameId];
-      let isNew = false;
-      if (prev === undefined || prev === 0) {
-        if (val > 0) {
-          userStats.records[gameId] = val;
-          isNew = true;
-        }
-      } else if (lowerBetter) {
-        if (val > 0 && val < prev) {
-          userStats.records[gameId] = val;
-          isNew = true;
-        }
+    function getDiffMeta() {
+      if (state.difficulty === "easy") return { label: "Oson", pill: "🟢 Oson", mult: 1, time: 16, speedMs: 1150 };
+      if (state.difficulty === "hard") return { label: "Qiyin", pill: "🔴 Qiyin", mult: 2.2, time: 10, speedMs: 620 };
+      return { label: "O'rta", pill: "🔵 O'rta", mult: 1.5, time: 13, speedMs: 860 };
+    }
+
+    function applyVisualSettings() {
+      document.body.classList.remove("theme-ocean", "theme-quantum");
+      if (state.theme === "ocean") document.body.classList.add("theme-ocean");
+      if (state.theme === "quantum") document.body.classList.add("theme-quantum");
+
+      document.body.classList.toggle("reduce-motion", !state.animations);
+
+      const tracks = document.querySelectorAll(".cloud-track");
+      const statusLabel = document.getElementById("cloudStatusLabel");
+      if (state.cloudSpeed === "paused") {
+        tracks.forEach((t) => t.classList.add("paused"));
+        statusLabel.textContent = "To'xtatilgan";
       } else {
-        if (val > prev) {
-          userStats.records[gameId] = val;
-          isNew = true;
-        }
+        tracks.forEach((t) => t.classList.remove("paused"));
+        document.documentElement.style.setProperty("--cloud-speed", state.cloudSpeed);
+        statusLabel.textContent = "Chapga sekin suzmoqda";
       }
-      saveStats();
-      const g = GAMES.find(x => x.id === gameId);
-      if (g) {
-        document.getElementById('modalGameRecord').textContent = `${g.unit}: ${getRecord(gameId)}`;
+
+      if (state.expand && tg && typeof tg.expand === "function") {
+        try { tg.expand(); } catch {}
       }
-      return isNew;
-    }
 
-    function formatTime(sec) {
-      if (sec < 60) return `${sec} son`;
-      const m = Math.floor(sec / 60);
-      return `${m} daq`;
+      const d = getDiffMeta();
+      document.getElementById("topDiffPill").textContent = d.pill;
+      document.getElementById("topScorePill").textContent = `🏆 ${state.totalScore}`;
+      document.getElementById("gamesCountLabel").textContent = `${GAMES.length} ta o'yin • ${d.label}`;
     }
-
-    // ==========================================
-    // HUB RENDERING (TOP 5 + CLOUD BUBBLES)
-    // ==========================================
-    let currentCategory = 'all';
-    let isCloudMode = true;
 
     function renderTop5() {
-      const sorted = [...GAMES].sort((a, b) => (userStats.timeSpent[b.id] || 0) - (userStats.timeSpent[a.id] || 0));
-      const top5 = sorted.slice(0, 5);
-      const container = document.getElementById('top5Container');
+      const grid = document.getElementById("top5Grid");
+      const ranked = [...GAMES].sort((a, b) => {
+        const sa = state.scoresByGame[a.id] || 0;
+        const sb = state.scoresByGame[b.id] || 0;
+        if (sb !== sa) return sb - sa;
+        const pa = state.playsByGame[a.id] || 0;
+        const pb = state.playsByGame[b.id] || 0;
+        if (pb !== pa) return pb - pa;
+        return a.id - b.id;
+      }).slice(0, 5);
 
-      const totalSec = Object.values(userStats.timeSpent).reduce((a, b) => a + b, 0);
-      document.getElementById('totalPlaytimeBadge').textContent = formatTime(totalSec);
+      grid.innerHTML = ranked.map((g, idx) => `
+        <div class="top5-card" onclick="openGame(${g.id})">
+          <span class="rank-badge">#${idx + 1}</span>
+          <div style="font-size:23px; margin-top:5px;">${g.icon}</div>
+          <div class="top5-name">${g.title}</div>
+          <div class="top5-meta">Rekord: ${state.scoresByGame[g.id] || 0}</div>
+        </div>
+      `).join("");
+    }
 
-      container.innerHTML = top5.map((g, idx) => {
-        const t = userStats.timeSpent[g.id] || 0;
-        const rec = getRecord(g.id);
-        return `
-          <div onclick="openGame('${g.id}')"
-            class="min-w-[148px] max-w-[148px] cloud-bubble rounded-3xl p-3 cursor-pointer flex flex-col justify-between relative overflow-hidden shrink-0">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-2xl">${g.icon}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
-                #${idx + 1} • ${formatTime(t)}
-              </span>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-white truncate">${g.title}</div>
-              <div class="text-[10px] text-sky-300/70 truncate mt-0.5">${g.unit}: ${rec}</div>
+    function cloudCardHTML(g) {
+      const plays = state.playsByGame[g.id] || 0;
+      const best = state.scoresByGame[g.id] || 0;
+      return `
+        <div class="cloud-item" onclick="openGame(${g.id})">
+          <div class="cloud-icon">${g.icon}</div>
+          <div>
+            <div class="cloud-title">${g.title}</div>
+            <div class="cloud-plays">☁️ ${plays} o'yin • 🏅 ${best}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMostPlayedCloud() {
+      const track = document.getElementById("cloudTrack");
+      const sorted = [...GAMES].sort((a, b) => (state.playsByGame[b.id] || 0) - (state.playsByGame[a.id] || 0)).slice(0, 14);
+      const html = sorted.map(cloudCardHTML).join("");
+      track.innerHTML = html + html;
+    }
+
+    function renderAll108Clouds() {
+      const container = document.getElementById("allCloudsContainer");
+      const q = searchQuery.trim().toLowerCase();
+
+      if (q) {
+        const matched = GAMES.filter((g) => g.title.toLowerCase().includes(q) || g.cat.toLowerCase().includes(q));
+        document.getElementById("filteredCountLabel").textContent = `${matched.length} ta topildi`;
+        if (!matched.length) {
+          container.innerHTML = `<p style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:14px;">Hech nima topilmadi</p>`;
+          return;
+        }
+        const rowHtml = matched.map(cloudCardHTML).join("");
+        container.innerHTML = `
+          <div class="stream-group">
+            <div class="stream-label"><span>🔍 Qidiruv natijalari</span><span>${matched.length} ta</span></div>
+            <div class="cloud-rail-wrap">
+              <div class="cloud-track ${state.cloudSpeed === "paused" ? "paused" : ""}">${rowHtml}${rowHtml}</div>
             </div>
           </div>
         `;
-      }).join('');
-    }
-
-    function renderGames() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = GAMES.filter(g => {
-        const matchCat = currentCategory === 'all' || g.cat === currentCategory;
-        const matchQuery = !query || g.title.toLowerCase().includes(query) || g.desc.toLowerCase().includes(query);
-        return matchCat && matchQuery;
-      });
-
-      document.getElementById('gamesCountLabel').textContent = `${filtered.length} ta o'yin`;
-      const container = document.getElementById('gamesContainer');
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-sm text-sky-300/60 w-full">Hech qanday o'yin topilmadi 🔍</div>`;
         return;
       }
 
-      if (isCloudMode) {
-        container.className = 'flex flex-wrap justify-center gap-2.5 pt-1';
-        const floatClasses = ['float-a', 'float-b', 'float-c'];
-        container.innerHTML = filtered.map((g, i) => {
-          const rec = getRecord(g.id);
-          const fClass = floatClasses[i % 3];
-          const delay = (i % 7) * 0.35;
-          return `
-            <button onclick="openGame('${g.id}')"
-              style="animation-delay: ${delay}s"
-              class="cloud-bubble ${fClass} rounded-full px-4 py-2.5 flex items-center gap-2.5 text-left cursor-pointer max-w-full">
-              <span class="text-xl shrink-0">${g.icon}</span>
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-white truncate">${g.title}</div>
-                <div class="text-[10px] text-cyan-300/80 truncate">${g.unit}: ${rec}</div>
-              </div>
-            </button>
-          `;
-        }).join('');
-      } else {
-        container.className = 'grid grid-cols-1 gap-2.5 pt-1';
-        container.innerHTML = filtered.map(g => {
-          const rec = getRecord(g.id);
-          return `
-            <div onclick="openGame('${g.id}')"
-              class="cloud-bubble rounded-2xl p-3.5 flex items-center gap-3.5 cursor-pointer">
-              <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-2xl shrink-0">
-                ${g.icon}
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="text-sm font-bold text-white">${g.title}</div>
-                <div class="text-xs text-sky-200/70 truncate">${g.desc}</div>
-                <div class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-slate-950/60 text-[11px] text-cyan-300 border border-sky-400/20">
-                  ${g.unit}: ${rec}
-                </div>
-              </div>
-              <span class="text-sky-400/60 text-sm">▶</span>
+      document.getElementById("filteredCountLabel").textContent = `108 ta o'yin • 6 ta bulut oqimi`;
+      container.innerHTML = STREAMS.map((st, idx) => {
+        const items = GAMES.filter((g) => g.cat === st.key);
+        const rowHtml = items.map(cloudCardHTML).join("");
+        const durOffset = 46 + idx * 7;
+        return `
+          <div class="stream-group">
+            <div class="stream-label">
+              <span>${st.label}</span>
+              <span>${items.length} ta o'yin</span>
             </div>
-          `;
-        }).join('');
-      }
+            <div class="cloud-rail-wrap">
+              <div class="cloud-track ${state.cloudSpeed === "paused" ? "paused" : ""}" style="animation-duration:${state.cloudSpeed === "paused" ? "52s" : durOffset + "s"}">
+                ${rowHtml}${rowHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    function toggleLayoutMode() {
-      haptic('light');
-      isCloudMode = !isCloudMode;
-      document.getElementById('viewToggleIcon').textContent = isCloudMode ? '☁️' : '☰';
-      document.getElementById('viewToggleText').textContent = isCloudMode ? 'Bulut' : "Ro'yxat";
-      document.getElementById('cloudSectionTitle').textContent = isCloudMode
-        ? "☁️ Bulutli tanlov — istalgan o'yinni bosing"
-        : "📋 Barcha o'yinlar ro'yxati";
-      renderGames();
+    function renderSettings() {
+      document.querySelectorAll(".diff-btn").forEach((b) => b.classList.toggle("active", b.dataset.diff === state.difficulty));
+      document.getElementById("optTheme").value = state.theme;
+      document.getElementById("optCloudSpeed").value = state.cloudSpeed;
+      document.getElementById("optToneStyle").value = state.toneStyle;
+      document.getElementById("optSound").checked = state.sound;
+      document.getElementById("optHaptic").checked = state.haptic;
+      document.getElementById("optHardcore").checked = state.hardcore;
+      document.getElementById("optAutoNext").checked = state.autoNext;
+      document.getElementById("optAnimations").checked = state.animations;
+      document.getElementById("optExpand").checked = state.expand;
     }
 
-    document.getElementById('searchInput').addEventListener('input', renderGames);
+    function renderProfile() {
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const baseName = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "Abyss O'yinchi";
+      const fullName = state.customNick || baseName || "Abyss O'yinchi";
+      const username = tgUser && tgUser.username ? `@${tgUser.username}` : "@abyss_player";
 
-    document.querySelectorAll('.cat-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        haptic('light');
-        document.querySelectorAll('.cat-btn').forEach(b => {
-          b.className = 'cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold glass-panel text-sky-200 shrink-0';
-        });
-        btn.className = 'cat-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25 shrink-0';
-        currentCategory = btn.dataset.cat;
-        renderGames();
-      });
-    });
+      const level = Math.floor(state.totalScore / 250) + 1;
+      const xpIn = state.totalScore % 250;
+      const pct = Math.min(100, Math.round((xpIn / 250) * 100));
 
-    // ==========================================
-    // GAME SESSION MANAGER & TIMER
-    // ==========================================
-    let activeGameId = null;
-    let sessionSeconds = 0;
-    let sessionInterval = null;
-    let activeGameCleanup = null;
-
-    function openGame(gameId) {
-      haptic('medium');
-      const game = GAMES.find(g => g.id === gameId);
-      if (!game) return;
-
-      activeGameId = gameId;
-      sessionSeconds = 0;
-      document.getElementById('modalGameTitle').textContent = `${game.icon} ${game.title}`;
-      document.getElementById('modalGameRecord').textContent = `${game.unit}: ${getRecord(game.id)}`;
-      document.getElementById('sessionTimerDisplay').textContent = '00:00';
-
-      const modal = document.getElementById('gameModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      clearInterval(sessionInterval);
-      sessionInterval = setInterval(() => {
-        sessionSeconds++;
-        userStats.timeSpent[gameId] = (userStats.timeSpent[gameId] || 0) + 1;
-        if (sessionSeconds % 5 === 0) saveStats();
-        const m = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
-        const s = String(sessionSeconds % 60).padStart(2, '0');
-        document.getElementById('sessionTimerDisplay').textContent = `${m}:${s}`;
-      }, 1000);
-
-      const stage = document.getElementById('gameStage');
-      stage.innerHTML = '';
-      if (activeGameCleanup) {
-        try { activeGameCleanup(); } catch (e) {}
-        activeGameCleanup = null;
+      let favTitle = "Hali yo'q";
+      let maxP = 0;
+      for (const g of GAMES) {
+        const p = state.playsByGame[g.id] || 0;
+        if (p > maxP) { maxP = p; favTitle = g.title; }
       }
-      launchGameEngine(gameId, stage);
+
+      document.getElementById("profileAvatar").textContent = (fullName[0] || "A").toUpperCase();
+      document.getElementById("profileName").textContent = fullName;
+      document.getElementById("profileUsername").textContent = username;
+      document.getElementById("profileRankBadge").textContent = `Lv.${level}`;
+      document.getElementById("xpFill").style.width = `${pct}%`;
+      document.getElementById("xpText").textContent = `${xpIn} / 250 XP`;
+
+      document.getElementById("statTotalScore").textContent = state.totalScore;
+      document.getElementById("statTotalPlays").textContent = state.totalPlays;
+      document.getElementById("statFavGame").textContent = favTitle;
+      document.getElementById("statDiff").textContent = getDiffMeta().label;
+
+      const badges = [
+        { name: "🌟 Ilk parvoz", ok: state.totalPlays >= 1 },
+        { name: "🔥 10 o'yin", ok: state.totalPlays >= 10 },
+        { name: "⚡ 300 ball", ok: state.totalScore >= 300 },
+        { name: "💎 1200 ball", ok: state.totalScore >= 1200 },
+        { name: "👑 25 o'yin", ok: state.totalPlays >= 25 },
+        { name: "💀 Qiyin usta", ok: state.difficulty === "hard" && state.totalScore >= 400 }
+      ];
+      const count = badges.filter((b) => b.ok).length;
+      document.getElementById("badgesCount").textContent = `${count} / ${badges.length} ochilgan`;
+      document.getElementById("badgesWrap").innerHTML = badges.map((b) => `<div class="badge-chip ${b.ok ? "" : "locked"}">${b.name}</div>`).join("");
     }
 
-    function closeGame() {
-      haptic('light');
-      clearInterval(sessionInterval);
-      if (activeGameCleanup) {
-        try { activeGameCleanup(); } catch (e) {}
-        activeGameCleanup = null;
-      }
-      saveStats();
-      activeGameId = null;
-      const modal = document.getElementById('gameModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function refreshAll() {
+      applyVisualSettings();
       renderTop5();
-      renderGames();
+      renderMostPlayedCloud();
+      renderAll108Clouds();
+      renderSettings();
+      renderProfile();
     }
 
-    // Helper UI builders for rapid games
-    function rand(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
+    // --- 8 TA DINAMIK O'YIN MEXANIKASI ---
+    function openGame(id) {
+      const game = GAMES.find((g) => g.id === id);
+      if (!game) return;
+      currentGame = game;
+      triggerHaptic("medium");
+      playTone(620, 0.07);
+
+      const d = getDiffMeta();
+      document.getElementById("modalGameTitle").textContent = `${game.icon} ${game.title}`;
+      document.getElementById("modalGameSub").textContent = `Daraja: ${d.label} (${d.mult}x) • ${game.cat}`;
+      document.getElementById("gameModal").classList.add("open");
+
+      startGameSession(game);
     }
 
-    function shuffle(arr) {
-      return [...arr].sort(() => Math.random() - 0.5);
+    function closeGameModal() {
+      clearAllTimers();
+      document.getElementById("gameModal").classList.remove("open");
+      currentGame = null;
     }
 
-    // ==========================================
-    // ALL 30 PLAYABLE GAME ENGINES
-    // ==========================================
-    function launchGameEngine(id, stage) {
-      switch (id) {
-        case 'chess': return initChess(stage);
-        case 'quick_math': return initQuickMath(stage);
-        case 'guess_num': return initGuessNum(stage);
-        case 'true_false': return initTrueFalse(stage);
-        case 'sequence': return initSequence(stage);
-        case 'bigger': return initBigger(stage);
-        case 'pairs': return initPairs(stage);
-        case 'find_op': return initFindOp(stage);
-        case 'equation': return initEquation(stage);
-        case 'percent': return initPercent(stage);
-        case 'sq_root': return initSqRoot(stage);
-        case 'prime': return initPrime(stage);
-        case 'modulo': return initModulo(stage);
-        case 'roman': return initRoman(stage);
-        case 'binary': return initBinary(stage);
-        case 'average': return initAverage(stage);
-        case 'gcd': return initGcd(stage);
-        case 'geometry': return initGeometry(stage);
-        case 'clock_math': return initClockMath(stage);
-        case 'mini2048': return init2048(stage);
-        case 'sudoku4': return initSudoku4(stage);
-        case 'magic_sq': return initMagicSquare(stage);
-        case 'num_mem': return initNumMemory(stage);
-        case 'stroop': return initStroop(stage);
-        case 'pyramid': return initPyramid(stage);
-        case 'fractions': return initFractions(stage);
-        case 'powers': return initPowers(stage);
-        case 'target_sum': return initTargetSum(stage);
-        case 'fast_count': return initFastCount(stage);
-        case 'scale_logic': return initScaleLogic(stage);
+    function startGameSession(game) {
+      clearAllTimers();
+      const arena = document.getElementById("gameArena");
+      const d = getDiffMeta();
+      let scorePts = 0;
+      let combo = 1;
+
+      state.totalPlays += 1;
+      state.playsByGame[game.id] = (state.playsByGame[game.id] || 0) + 1;
+      saveState();
+      renderMostPlayedCloud();
+
+      function penalize() {
+        combo = 1;
+        if (state.hardcore) scorePts = Math.max(0, scorePts - 10);
+        playTone(210, 0.12);
+        triggerHaptic("error");
       }
-    }
 
-    // Generic Multiple Choice Quiz Engine (Reusable for timed/streak math games)
-    function createQuizEngine(stage, { mode = 'streak', duration = 30, totalQ = 10, generator }) {
-      let score = 0;
-      let qIndex = 0;
-      let timeLeft = duration;
-      let locked = false;
-      let timerId = null;
+      // 1. KOSMIK OVCHI (Meteorit urish + Bombadan qochish)
+      if (game.mode === "hunter") {
+        let timeLeft = d.time;
+        let lives = 3;
 
-      stage.innerHTML = `
-        <div class="space-y-4 my-auto">
-          <div class="flex justify-between items-center glass-panel px-4 py-2.5 rounded-2xl text-xs">
-            <span id="qzProgress" class="text-sky-300 font-semibold"></span>
-            <span id="qzScore" class="text-cyan-300 font-bold">Ball: 0</span>
-          </div>
-          <div id="qzCard" class="glass-panel rounded-3xl p-6 text-center shadow-xl">
-            <div id="qzSub" class="text-xs text-sky-300/75 mb-2"></div>
-            <div id="qzPrompt" class="text-2xl sm:text-3xl font-extrabold text-white tracking-wide my-3"></div>
-          </div>
-          <div id="qzOptions" class="grid grid-cols-2 gap-3"></div>
-          <div id="qzFeedback" class="text-center text-xs h-5 font-semibold"></div>
-        </div>
-      `;
-
-      if (mode === 'timed') {
-        timerId = setInterval(() => {
-          timeLeft--;
-          document.getElementById('qzProgress').textContent = `⏱ ${timeLeft} soniya`;
-          if (timeLeft <= 0) {
-            clearInterval(timerId);
-            finish();
+        function renderField() {
+          const isBomb = Math.random() < (state.difficulty === "hard" ? 0.34 : 0.24);
+          const left = 8 + Math.floor(Math.random() * 72);
+          const top = 10 + Math.floor(Math.random() * 62);
+          arena.innerHTML = `
+            <div class="arena-hud">
+              <span>⏱️ ${timeLeft}s</span>
+              <span>❤️ ${"●".repeat(lives)}</span>
+              <span>🔥 x${combo} • ${scorePts}</span>
+            </div>
+            <div class="space-field">
+              <div class="fly-target ${isBomb ? "bomb" : "good"}" id="targetObj" style="left:${left}%; top:${top}%;">
+                ${isBomb ? "💣" : game.icon}
+              </div>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Yulduzni uring, 💣 bombaga tegmang!</div>
+          `;
+          const el = document.getElementById("targetObj");
+          if (el) {
+            el.onclick = () => {
+              if (isBomb) {
+                lives -= 1;
+                penalize();
+                if (lives <= 0) return finishGame(game, scorePts);
+              } else {
+                scorePts += Math.round(12 * combo * d.mult);
+                combo = Math.min(5, combo + 1);
+                playTone(640 + combo * 45, 0.06);
+                triggerHaptic("light");
+              }
+              renderField();
+            };
           }
+        }
+
+        renderField();
+        const moveT = setInterval(renderField, d.speedMs);
+        const secT = setInterval(() => {
+          timeLeft -= 1;
+          if (timeLeft <= 0) finishGame(game, scorePts);
         }, 1000);
-        activeGameCleanup = () => clearInterval(timerId);
+        activeTimers.push(moveT, secT);
+        return;
       }
 
-      function finish() {
-        clearInterval(timerId);
-        const isNew = updateRecord(activeGameId, score);
-        stage.innerHTML = `
-          <div class="glass-panel rounded-3xl p-6 text-center my-auto space-y-4">
-            <div class="text-4xl">${isNew ? '🏆' : '🎯'}</div>
-            <h4 class="text-xl font-extrabold text-white">O'yin tugadi!</h4>
-            <p class="text-sm text-cyan-300">Natija: <span class="font-bold text-lg">${score}</span></p>
-            ${isNew ? '<div class="text-xs text-amber-300 font-semibold">✨ Yangi rekord o\'rnatildi!</div>' : ''}
-            <button onclick="openGame('${activeGameId}')" class="w-full py-3 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-sm active:scale-95">
-              Qayta o'ynash
-            </button>
-          </div>
-        `;
-      }
+      // 2. SIMON XOTIRA MATRIX
+      if (game.mode === "simon") {
+        let seq = [];
+        let userStep = 0;
+        let locked = true;
 
-      function next() {
-        if (mode === 'count' && qIndex >= totalQ) return finish();
-        locked = false;
-        qIndex++;
-        if (mode === 'count') {
-          document.getElementById('qzProgress').textContent = `Savol: ${qIndex} / ${totalQ}`;
-        } else if (mode === 'streak') {
-          document.getElementById('qzProgress').textContent = `🔥 Seriya: ${score}`;
-        } else {
-          document.getElementById('qzProgress').textContent = `⏱ ${timeLeft} soniya`;
-        }
-
-        const q = generator(qIndex);
-        document.getElementById('qzSub').textContent = q.sub || '';
-        document.getElementById('qzPrompt').innerHTML = q.prompt;
-        const optBox = document.getElementById('qzOptions');
-        optBox.className = q.options.length === 2 ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-3';
-
-        optBox.innerHTML = q.options.map((opt, idx) => `
-          <button data-idx="${idx}" class="qz-opt glass-panel hover:border-cyan-400 py-4 px-3 rounded-2xl text-base font-bold text-white active:scale-95 transition">
-            ${opt}
-          </button>
-        `).join('');
-
-        optBox.querySelectorAll('.qz-opt').forEach(btn => {
-          btn.addEventListener('click', () => {
-            if (locked) return;
-            locked = true;
-            const chosen = q.options[Number(btn.dataset.idx)];
-            const correct = chosen === q.answer;
-            if (correct) {
-              haptic('success');
-              score++;
-              btn.classList.add('!bg-emerald-500/30', '!border-emerald-400');
-              document.getElementById('qzScore').textContent = `Ball: ${score}`;
-              if (mode === 'streak') updateRecord(activeGameId, score);
-              setTimeout(next, 260);
-            } else {
-              haptic('error');
-              btn.classList.add('!bg-rose-500/30', '!border-rose-400');
-              if (mode === 'streak') {
-                setTimeout(finish, 500);
-              } else {
-                setTimeout(next, 350);
-              }
-            }
-          });
-        });
-      }
-
-      next();
-    }
-
-    // 1. SHAXMAT (Playable Chess vs Bot with 3 Difficulty Levels)
-    function initChess(stage) {
-      let difficulty = 1;
-      const PIECES = {
-        r: '♜', n: '♞', b: '♝', q: '♛', k: '♚', p: '♟',
-        R: '♖', N: '♘', B: '♗', Q: '♕', K: '♔', P: '♙'
-      };
-      const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
-      let board = [];
-      let selected = null;
-      let validMoves = [];
-      let turn = 'w';
-      let statusText = 'Sizning yurishingiz (Oqlar)';
-
-      function resetBoard() {
-        board = [
-          ['r','n','b','q','k','b','n','r'],
-          ['p','p','p','p','p','p','p','p'],
-          ['','','','','','','',''],
-          ['','','','','','','',''],
-          ['','','','','','','',''],
-          ['','','','','','','',''],
-          ['P','P','P','P','P','P','P','P'],
-          ['R','N','B','Q','K','B','N','R']
-        ];
-        selected = null;
-        validMoves = [];
-        turn = 'w';
-        statusText = 'Sizning yurishingiz (Oqlar)';
-        render();
-      }
-
-      function isWhite(p) { return p && p === p.toUpperCase(); }
-      function isBlack(p) { return p && p === p.toLowerCase(); }
-
-      function getMoves(r, c, bState = board) {
-        const p = bState[r][c];
-        if (!p) return [];
-        const white = isWhite(p);
-        const moves = [];
-        const add = (nr, nc) => {
-          if (nr < 0 || nr > 7 || nc < 0 || nc > 7) return false;
-          const target = bState[nr][nc];
-          if (!target) { moves.push([nr, nc]); return true; }
-          if (white ? isBlack(target) : isWhite(target)) { moves.push([nr, nc]); }
-          return false;
-        };
-
-        const type = p.toLowerCase();
-        if (type === 'p') {
-          const dir = white ? -1 : 1;
-          const startRow = white ? 6 : 1;
-          if (bState[r + dir]?.[c] === '') {
-            moves.push([r + dir, c]);
-            if (r === startRow && bState[r + 2 * dir]?.[c] === '') moves.push([r + 2 * dir, c]);
-          }
-          [-1, 1].forEach(dc => {
-            const t = bState[r + dir]?.[c + dc];
-            if (t && (white ? isBlack(t) : isWhite(t))) moves.push([r + dir, c + dc]);
-          });
-        } else if (type === 'n') {
-          [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => add(r+dr, c+dc));
-        } else if (type === 'k') {
-          for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++) if (dr||dc) add(r+dr, c+dc);
-        } else {
-          const dirs = [];
-          if (type === 'r' || type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-          if (type === 'b' || type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-          dirs.forEach(([dr, dc]) => {
-            let nr = r + dr, nc = c + dc;
-            while (add(nr, nc)) { nr += dr; nc += dc; }
-          });
-        }
-        return moves;
-      }
-
-      function botMove() {
-        const allBlack = [];
-        for (let r = 0; r < 8; r++) {
-          for (let c = 0; c < 8; c++) {
-            if (isBlack(board[r][c])) {
-              getMoves(r, c).forEach(([nr, nc]) => {
-                const captured = board[nr][nc];
-                let score = captured ? (VAL[captured.toLowerCase()] || 0) * 10 : 0;
-                if (difficulty >= 2 && (nr >= 3 && nr <= 4 && nc >= 2 && nc <= 5)) score += 2;
-                if (difficulty === 3) score += Math.random() * 2;
-                else score += Math.random() * 6;
-                allBlack.push({ from: [r, c], to: [nr, nc], score });
-              });
-            }
-          }
-        }
-        if (allBlack.length === 0) {
-          statusText = "Siz yutdingiz! 🎉";
-          updateRecord('chess', getRecord('chess') + 1);
-          render();
-          return;
-        }
-        allBlack.sort((a, b) => b.score - a.score);
-        const pick = difficulty === 1 ? allBlack[rand(0, Math.min(4, allBlack.length - 1))] : allBlack[0];
-        const [fr, fc] = pick.from;
-        const [tr, tc] = pick.to;
-        const target = board[tr][tc];
-        board[tr][tc] = board[fr][fc];
-        board[fr][fc] = '';
-        if (board[tr][tc] === 'p' && tr === 7) board[tr][tc] = 'q';
-
-        if (target === 'K') {
-          statusText = "Bot yutdi! Qayta urinib ko'ring";
-          turn = 'end';
-        } else {
-          turn = 'w';
-          statusText = "Sizning yurishingiz (Oqlar)";
-        }
-        render();
-      }
-
-      function handleCell(r, c) {
-        if (turn !== 'w') return;
-        const found = validMoves.find(([mr, mc]) => mr === r && mc === c);
-        if (selected && found) {
-          const [sr, sc] = selected;
-          const target = board[r][c];
-          board[r][c] = board[sr][sc];
-          board[sr][sc] = '';
-          if (board[r][c] === 'P' && r === 0) board[r][c] = 'Q';
-          selected = null;
-          validMoves = [];
-          haptic('light');
-
-          if (target === 'k') {
-            statusText = "G'alaba! Shohni oldingiz 🏆";
-            turn = 'end';
-            updateRecord('chess', getRecord('chess') + 1);
-            render();
-            return;
-          }
-          turn = 'b';
-          statusText = 'Bot o‘ylamoqda...';
-          render();
-          setTimeout(botMove, 350);
-          return;
-        }
-
-        if (isWhite(board[r][c])) {
-          selected = [r, c];
-          validMoves = getMoves(r, c);
-          haptic('light');
-        } else {
-          selected = null;
-          validMoves = [];
-        }
-        render();
-      }
-
-      function render() {
-        stage.innerHTML = `
-          <div class="space-y-3 my-auto">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex gap-1.5">
-                ${[1, 2, 3].map(lvl => `
-                  <button onclick="setChessDiff(${lvl})" class="px-2.5 py-1 rounded-xl text-xs font-semibold ${difficulty === lvl ? 'bg-cyan-500 text-slate-950' : 'glass-panel text-sky-200'}">
-                    ${lvl}-daraja
-                  </button>
-                `).join('')}
-              </div>
-              <button id="chessResetBtn" class="px-3 py-1 rounded-xl glass-panel text-xs text-cyan-300 font-semibold">Yangi o'yin</button>
+        function buildGrid() {
+          arena.innerHTML = `
+            <div class="arena-hud">
+              <span>🧠 Raund: ${seq.length + 1}</span>
+              <span>🏆 ${scorePts}</span>
             </div>
-            <div class="text-center text-xs font-semibold text-cyan-200 py-1">${statusText}</div>
-            <div class="grid grid-cols-8 rounded-2xl overflow-hidden border-2 border-sky-400/30 shadow-2xl max-w-[360px] mx-auto">
-              ${board.map((row, r) => row.map((cell, c) => {
-                const light = (r + c) % 2 === 0;
-                const isSel = selected && selected[0] === r && selected[1] === c;
-                const isHint = validMoves.some(([mr, mc]) => mr === r && mc === c);
-                return `<div data-r="${r}" data-c="${c}" class="chess-cell ${light ? 'chess-light' : 'chess-dark'} ${isSel ? 'chess-selected' : ''} ${isHint ? 'chess-hint' : ''}">${PIECES[cell] || ''}</div>`;
-              }).join('')).join('')}
+            <div class="simon-grid" id="simonGrid">
+              ${Array.from({ length: 9 }, (_, i) => `<button class="simon-pad" data-idx="${i}">✦</button>`).join("")}
             </div>
-          </div>
-        `;
-        window.setChessDiff = (lvl) => { difficulty = lvl; resetBoard(); };
-        document.getElementById('chessResetBtn').onclick = resetBoard;
-        stage.querySelectorAll('.chess-cell').forEach(el => {
-          el.onclick = () => handleCell(Number(el.dataset.r), Number(el.dataset.c));
-        });
-      }
-
-      resetBoard();
-    }
-
-    // 2. TEZ HISOB (10 ta misol)
-    function initQuickMath(stage) {
-      createQuizEngine(stage, {
-        mode: 'count',
-        totalQ: 10,
-        generator: () => {
-          const ops = ['+', '-', '×'];
-          const op = ops[rand(0, 2)];
-          let a = rand(4, 25), b = rand(2, 18), ans;
-          if (op === '+') ans = a + b;
-          else if (op === '-') { if (a < b) [a, b] = [b, a]; ans = a - b; }
-          else { a = rand(2, 12); b = rand(2, 12); ans = a * b; }
-          const opts = new Set([ans]);
-          while (opts.size < 4) opts.add(ans + rand(-9, 9));
-          return { sub: 'Tez javob bering', prompt: `${a} ${op} ${b} = ?`, answer: ans, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 3. RAQAM TOPISH (4 xonali sonni 8 urinishda toping)
-    function initGuessNum(stage) {
-      const digits = shuffle(['1','2','3','4','5','6','7','8','9','0']);
-      if (digits[0] === '0') [digits[0], digits[1]] = [digits[1], digits[0]];
-      const secret = digits.slice(0, 4).join('');
-      let attempts = [];
-      let over = false;
-
-      function render() {
-        stage.innerHTML = `
-          <div class="space-y-3 my-auto">
-            <div class="glass-panel rounded-2xl p-3 text-center">
-              <div class="text-xs text-sky-300">Takrorlanmas 4 xonali sonni toping (${attempts.length}/8 urinish)</div>
-              <div class="text-[11px] text-sky-300/65 mt-1">🎯 Joyida to'g'ri • 🔄 Boshqa joyda bor</div>
-            </div>
-            <div class="space-y-1.5 max-h-52 overflow-y-auto">
-              ${attempts.map((a, idx) => `
-                <div class="glass-panel px-4 py-2 rounded-xl flex justify-between items-center text-sm">
-                  <span class="text-sky-300/60 text-xs">#${idx + 1}</span>
-                  <span class="font-mono font-bold tracking-widest text-white">${a.guess}</span>
-                  <span class="text-xs font-semibold text-cyan-300">🎯 ${a.bulls} | 🔄 ${a.cows}</span>
-                </div>
-              `).join('')}
-            </div>
-            ${!over ? `
-              <div class="flex gap-2">
-                <input id="guessInput" type="number" maxlength="4" placeholder="Masalan: 4829"
-                  class="flex-1 bg-slate-900 border border-sky-400/30 rounded-2xl px-4 py-3 text-center font-mono text-lg tracking-widest text-white focus:outline-none focus:border-cyan-400" />
-                <button id="guessBtn" class="px-5 py-3 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-sm active:scale-95">Tekshir</button>
-              </div>
-              <div id="guessMsg" class="text-center text-xs text-rose-300 h-4"></div>
-            ` : `
-              <button onclick="openGame('guess_num')" class="w-full py-3 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-sm">Yangi son bilan o'ynash</button>
-            `}
-          </div>
-        `;
-        if (!over) {
-          const inp = document.getElementById('guessInput');
-          document.getElementById('guessBtn').onclick = () => {
-            const val = inp.value.trim();
-            if (!/^\d{4}$/.test(val)) {
-              document.getElementById('guessMsg').textContent = '4 xonali son kiriting!';
-              return;
-            }
-            let bulls = 0, cows = 0;
-            for (let i = 0; i < 4; i++) {
-              if (val[i] === secret[i]) bulls++;
-              else if (secret.includes(val[i])) cows++;
-            }
-            attempts.push({ guess: val, bulls, cows });
-            if (bulls === 4) {
-              haptic('success');
-              over = true;
-              updateRecord('guess_num', attempts.length, true);
-              render();
-              document.querySelector('.glass-panel').innerHTML = `<div class="text-emerald-300 font-bold">🎉 Topdingiz! Son: ${secret} (${attempts.length} urinish)</div>`;
-            } else if (attempts.length >= 8) {
-              haptic('error');
-              over = true;
-              render();
-              document.querySelector('.glass-panel').innerHTML = `<div class="text-rose-300 font-bold">Urinishlar tugadi! Yashirin son: ${secret}</div>`;
-            } else {
-              haptic('light');
-              render();
-            }
-          };
-        }
-      }
-      render();
-    }
-
-    // 4. ROST YOKI YOLG'ON (30 soniyada)
-    function initTrueFalse(stage) {
-      createQuizEngine(stage, {
-        mode: 'timed',
-        duration: 30,
-        generator: () => {
-          const a = rand(3, 22), b = rand(2, 19);
-          const isTrue = Math.random() > 0.5;
-          const shown = isTrue ? a + b : a + b + (Math.random() > 0.5 ? 2 : -3);
-          return {
-            sub: "Tenglik to'g'rimi?",
-            prompt: `${a} + ${b} = ${shown}`,
-            answer: isTrue ? '✅ Rost' : "❌ Yolg'on",
-            options: ['✅ Rost', "❌ Yolg'on"]
-          };
-        }
-      });
-    }
-
-    // 5. KETMA-KETLIK
-    function initSequence(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const start = rand(2, 15);
-          const step = rand(2, 9);
-          const mult = Math.random() > 0.65;
-          const seq = mult
-            ? [start, start * 2, start * 4, start * 8]
-            : [start, start + step, start + step * 2, start + step * 3];
-          const ans = mult ? start * 16 : start + step * 4;
-          const opts = new Set([ans]);
-          while (opts.size < 4) opts.add(ans + rand(-8, 12));
-          return {
-            sub: 'Keyingi sonni toping',
-            prompt: `${seq.join(', ')}, ?`,
-            answer: ans,
-            options: shuffle([...opts])
-          };
-        }
-      });
-    }
-
-    // 6. KATTASINI TOP (30 soniya)
-    function initBigger(stage) {
-      createQuizEngine(stage, {
-        mode: 'timed',
-        duration: 30,
-        generator: () => {
-          const a1 = rand(5, 25), b1 = rand(3, 20);
-          const a2 = rand(4, 12), b2 = rand(3, 9);
-          const v1 = a1 + b1;
-          const v2 = a2 * b2;
-          const left = `${a1} + ${b1}`;
-          const right = `${a2} × ${b2}`;
-          if (v1 === v2) return initBigger;
-          const ans = v1 >= v2 ? left : right;
-          return {
-            sub: 'Qaysi ifoda katta?',
-            prompt: `${left}   yoki   ${right}`,
-            answer: ans,
-            options: [left, right]
-          };
-        }
-      });
-    }
-
-    // 7. JUFTLARNI TOP (Memory matching pairs)
-    function initPairs(stage) {
-      const rawPairs = [
-        ['3 × 4', '12'], ['15 + 9', '24'], ['36 ÷ 6', '6'],
-        ['7 × 8', '56'], ['45 - 18', '27'], ['9 × 9', '81']
-      ];
-      let cards = shuffle(rawPairs.flatMap((pair, idx) => [
-        { pairId: idx, text: pair[0], flipped: false, matched: false },
-        { pairId: idx, text: pair[1], flipped: false, matched: false }
-      ]));
-      let flippedIdx = [];
-      let moves = 0;
-      let lock = false;
-
-      function render() {
-        const won = cards.every(c => c.matched);
-        if (won) updateRecord('pairs', moves, true);
-
-        stage.innerHTML = `
-          <div class="space-y-3 my-auto">
-            <div class="flex justify-between glass-panel px-4 py-2 rounded-2xl text-xs">
-              <span class="text-sky-300">Misol va javobni juftlang</span>
-              <span class="font-bold text-cyan-300">Yurishlar: ${moves}</span>
-            </div>
-            ${won ? `
-              <div class="glass-panel rounded-3xl p-6 text-center space-y-3">
-                <div class="text-4xl">🎉</div>
-                <div class="text-lg font-bold text-white">Barcha juftlar topildi!</div>
-                <div class="text-xs text-cyan-300">Jami yurishlar: ${moves}</div>
-                <button onclick="openGame('pairs')" class="w-full py-3 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-sm">Qayta o'ynash</button>
-              </div>
-            ` : `
-              <div class="grid grid-cols-3 gap-2.5">
-                ${cards.map((c, i) => `
-                  <button data-i="${i}" class="pair-card h-20 rounded-2xl font-bold text-sm transition flex items-center justify-center ${
-                    c.matched ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
-                    : c.flipped ? 'bg-cyan-500/30 border border-cyan-300 text-white'
-                    : 'cloud-bubble text-sky-400/50 text-xl'
-                  }">
-                    ${c.flipped || c.matched ? c.text : '?'}
-                  </button>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        `;
-
-        stage.querySelectorAll('.pair-card').forEach(btn => {
-          btn.onclick = () => {
-            const idx = Number(btn.dataset.i);
-            if (lock || cards[idx].flipped || cards[idx].matched) return;
-            haptic('light');
-            cards[idx].flipped = true;
-            flippedIdx.push(idx);
-            render();
-
-            if (flippedIdx.length === 2) {
-              moves++;
-              lock = true;
-              const [i1, i2] = flippedIdx;
-              if (cards[i1].pairId === cards[i2].pairId) {
-                haptic('success');
-                cards[i1].matched = cards[i2].matched = true;
-                flippedIdx = [];
-                lock = false;
-                render();
-              } else {
-                setTimeout(() => {
-                  cards[i1].flipped = cards[i2].flipped = false;
-                  flippedIdx = [];
-                  lock = false;
-                  render();
-                }, 650);
-              }
-            }
-          };
-        });
-      }
-      render();
-    }
-
-    // 8. AMALNI TOP
-    function initFindOp(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const ops = ['+', '-', '×', '÷'];
-          const op = ops[rand(0, 3)];
-          let a = rand(4, 15), b = rand(2, 9), res;
-          if (op === '+') res = a + b;
-          else if (op === '-') { a += b; res = a - b; }
-          else if (op === '×') res = a * b;
-          else { res = a; a = a * b; }
-          return { sub: "To'g'ri amalni tanlang", prompt: `${a}  [ ? ]  ${b}  =  ${res}`, answer: op, options: ops };
-        }
-      });
-    }
-
-    // 9. TENGLAMA YECH
-    function initEquation(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const x = rand(2, 16);
-          const a = rand(2, 6);
-          const b = rand(1, 20);
-          const total = a * x + b;
-          const opts = new Set([x]);
-          while (opts.size < 4) opts.add(Math.max(1, x + rand(-5, 6)));
-          return { sub: 'X ning qiymatini toping', prompt: `${a}x + ${b} = ${total}`, answer: x, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 10. FOIZ HISOBI
-    function initPercent(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const percents = [10, 20, 25, 50, 75];
-          const p = percents[rand(0, percents.length - 1)];
-          const base = rand(2, 12) * 20;
-          const ans = (base * p) / 100;
-          const opts = new Set([ans]);
-          while (opts.size < 4) opts.add(Math.max(5, ans + rand(-3, 4) * 5));
-          return { sub: 'Foizni hisoblang', prompt: `${base} ning ${p}% i qancha?`, answer: ans, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 11. KVADRAT VA ILDIZ
-    function initSqRoot(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const n = rand(3, 19);
-          const isSq = Math.random() > 0.5;
-          const ans = isSq ? n * n : n;
-          const prompt = isSq ? `${n}² = ?` : `√${n * n} = ?`;
-          const opts = new Set([ans]);
-          while (opts.size < 4) opts.add(Math.max(2, ans + rand(-10, 12)));
-          return { sub: 'Kvadrat va ildiz', prompt, answer: ans, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 12. TUB SONMI?
-    function initPrime(stage) {
-      const primes = new Set([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]);
-      createQuizEngine(stage, {
-        mode: 'timed',
-        duration: 30,
-        generator: () => {
-          const n = rand(4, 97);
-          const isP = primes.has(n);
-          return {
-            sub: 'Bu son tub sonmi?',
-            prompt: `${n}`,
-            answer: isP ? 'Ha (Tub)' : "Yo'q (Murakkab)",
-            options: ['Ha (Tub)', "Yo'q (Murakkab)"]
-          };
-        }
-      });
-    }
-
-    // 13. QOLDIQNI TOP
-    function initModulo(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const div = rand(3, 9);
-          const num = rand(14, 75);
-          const ans = num % div;
-          const opts = new Set([ans]);
-          while (opts.size < 4) opts.add(rand(0, div - 1));
-          return { sub: "Bo'lishdagi qoldiqni toping", prompt: `${num} ÷ ${div}  (qoldiq = ?)`, answer: ans, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 14. RIM RAQAMLARI
-    function initRoman(stage) {
-      const list = [
-        ['IV', 4], ['IX', 9], ['XIV', 14], ['XIX', 19], ['XXIV', 24],
-        ['XXIX', 29], ['XL', 40], ['XLII', 42], ['L', 50], ['LXIV', 64], ['XC', 90], ['XCIX', 99]
-      ];
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const [rom, val] = list[rand(0, list.length - 1)];
-          const opts = new Set([val]);
-          while (opts.size < 4) opts.add(Math.max(1, val + rand(-10, 12)));
-          return { sub: "O'nlik sanoqqa o'giring", prompt: rom, answer: val, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 15. IKKILIK SANOQ (Binary)
-    function initBinary(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const num = rand(3, 31);
-          const bin = num.toString(2);
-          const opts = new Set([num]);
-          while (opts.size < 4) opts.add(rand(2, 31));
-          return { sub: "Ikkilik kodni o'nlikka o'giring", prompt: `<span class="font-mono text-cyan-300">${bin}</span>₂`, answer: num, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 16. O'RTA ARIFMETIK
-    function initAverage(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const avg = rand(6, 25);
-          const d = rand(2, 8);
-          const nums = shuffle([avg - d, avg, avg + d]);
-          const opts = new Set([avg]);
-          while (opts.size < 4) opts.add(avg + rand(-6, 7));
-          return { sub: "O'rta arifmetik qiymatni toping", prompt: nums.join(' ,  '), answer: avg, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 17. EKUB TOPISH
-    function initGcd(stage) {
-      const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const k = rand(3, 12);
-          const a = k * rand(2, 6);
-          const b = k * rand(2, 7);
-          const ans = gcd(a, b);
-          const opts = new Set([ans]);
-          while (opts.size < 4) opts.add(rand(1, Math.max(a, b)));
-          return { sub: 'Eng katta umumiy bo‘luvchi (EKUB)', prompt: `EKUB(${a}, ${b}) = ?`, answer: ans, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 18. GEOMETRIYA: YUZA
-    function initGeometry(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const a = rand(3, 12), b = rand(4, 14);
-          const isArea = Math.random() > 0.5;
-          const ans = isArea ? a * b : 2 * (a + b);
-          const opts = new Set([ans]);
-          while (opts.size < 4) opts.add(Math.max(6, ans + rand(-8, 10)));
-          return {
-            sub: `To'g'ri to'rtburchak: a=${a}, b=${b}`,
-            prompt: isArea ? 'Yuzasi (S) = ?' : 'Perimetri (P) = ?',
-            answer: ans,
-            options: shuffle([...opts])
-          };
-        }
-      });
-    }
-
-    // 19. SOAT VA VAQT
-    function initClockMath(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const h = rand(8, 18);
-          const m = [0, 15, 30, 45][rand(0, 3)];
-          const addM = [25, 35, 45, 50, 75][rand(0, 4)];
-          const total = h * 60 + m + addM;
-          const nh = Math.floor(total / 60) % 24;
-          const nm = total % 60;
-          const fmt = (hh, mm) => `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-          const ans = fmt(nh, nm);
-          const opts = new Set([ans]);
-          while (opts.size < 4) {
-            const t2 = total + rand(-3, 4) * 10;
-            opts.add(fmt(Math.floor(t2 / 60) % 24, ((t2 % 60) + 60) % 60));
-          }
-          return { sub: 'Vaqtni hisoblang', prompt: `${fmt(h, m)} + ${addM} daq = ?`, answer: ans, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 20. 2048 MINI
-    function init2048(stage) {
-      let grid = Array.from({ length: 4 }, () => Array(4).fill(0));
-      let score = 0;
-
-      function addTile() {
-        const empty = [];
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!grid[r][c]) empty.push([r, c]);
-        if (empty.length) {
-          const [r, c] = empty[rand(0, empty.length - 1)];
-          grid[r][c] = Math.random() < 0.85 ? 2 : 4;
-        }
-      }
-
-      function slide(row) {
-        let arr = row.filter(v => v);
-        for (let i = 0; i < arr.length - 1; i++) {
-          if (arr[i] === arr[i + 1]) {
-            arr[i] *= 2;
-            score += arr[i];
-            arr[i + 1] = 0;
-          }
-        }
-        arr = arr.filter(v => v);
-        while (arr.length < 4) arr.push(0);
-        return arr;
-      }
-
-      function move(dir) {
-        const prev = JSON.stringify(grid);
-        if (dir === 'left') grid = grid.map(r => slide(r));
-        if (dir === 'right') grid = grid.map(r => slide([...r].reverse()).reverse());
-        if (dir === 'up') {
-          for (let c = 0; c < 4; c++) {
-            const col = slide([grid[0][c], grid[1][c], grid[2][c], grid[3][c]]);
-            for (let r = 0; r < 4; r++) grid[r][c] = col[r];
-          }
-        }
-        if (dir === 'down') {
-          for (let c = 0; c < 4; c++) {
-            const col = slide([grid[3][c], grid[2][c], grid[1][c], grid[0][c]]).reverse();
-            for (let r = 0; r < 4; r++) grid[r][c] = col[r];
-          }
-        }
-        if (JSON.stringify(grid) !== prev) {
-          haptic('light');
-          addTile();
-          updateRecord('mini2048', score);
-          render();
-        }
-      }
-
-      function render() {
-        stage.innerHTML = `
-          <div class="space-y-4 my-auto">
-            <div class="flex justify-between items-center glass-panel px-4 py-2.5 rounded-2xl">
-              <span class="text-xs text-sky-300">Ball: <b class="text-cyan-300 text-sm">${score}</b></span>
-              <button onclick="openGame('mini2048')" class="text-xs text-cyan-300 font-semibold">Qayta</button>
-            </div>
-            <div id="grid2048" class="grid grid-cols-4 gap-2 p-2.5 rounded-3xl glass-panel max-w-[320px] mx-auto touch-none">
-              ${grid.flat().map(v => `
-                <div class="aspect-square rounded-2xl flex items-center justify-center font-extrabold text-lg ${
-                  v === 0 ? 'bg-slate-900/60 text-transparent'
-                  : v <= 4 ? 'bg-sky-900/80 text-sky-100'
-                  : v <= 32 ? 'bg-cyan-700/80 text-white'
-                  : 'bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-400/30'
-                }">${v || '.'}</div>
-              `).join('')}
-            </div>
-            <div class="grid grid-cols-3 gap-2 max-w-[210px] mx-auto">
-              <div></div>
-              <button id="mUp" class="glass-panel py-2.5 rounded-xl font-bold text-cyan-300 active:scale-95">↑</button>
-              <div></div>
-              <button id="mLeft" class="glass-panel py-2.5 rounded-xl font-bold text-cyan-300 active:scale-95">←</button>
-              <button id="mDown" class="glass-panel py-2.5 rounded-xl font-bold text-cyan-300 active:scale-95">↓</button>
-              <button id="mRight" class="glass-panel py-2.5 rounded-xl font-bold text-cyan-300 active:scale-95">→</button>
-            </div>
-          </div>
-        `;
-        document.getElementById('mUp').onclick = () => move('up');
-        document.getElementById('mDown').onclick = () => move('down');
-        document.getElementById('mLeft').onclick = () => move('left');
-        document.getElementById('mRight').onclick = () => move('right');
-
-        let sx = 0, sy = 0;
-        const box = document.getElementById('grid2048');
-        box.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
-        box.ontouchend = e => {
-          const dx = e.changedTouches[0].clientX - sx;
-          const dy = e.changedTouches[0].clientY - sy;
-          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 25) move(dx > 0 ? 'right' : 'left');
-          else if (Math.abs(dy) > 25) move(dy > 0 ? 'down' : 'up');
-        };
-      }
-
-      addTile(); addTile();
-      render();
-    }
-
-    // 21. SUDOKU MINI 4x4
-    function initSudoku4(stage) {
-      const base = [
-        [1, 2, 3, 4],
-        [3, 4, 1, 2],
-        [2, 1, 4, 3],
-        [4, 3, 2, 1]
-      ];
-      const fixed = base.map(r => r.map(() => Math.random() > 0.48));
-      const userGrid = base.map((r, ri) => r.map((v, ci) => fixed[ri][ci] ? v : 0));
-      let sel = null;
-
-      function render() {
-        const solved = userGrid.every((r, ri) => r.every((v, ci) => v === base[ri][ci]));
-        if (solved) {
-          haptic('success');
-          updateRecord('sudoku4', getRecord('sudoku4') + 1);
-        }
-
-        stage.innerHTML = `
-          <div class="space-y-4 my-auto">
-            <div class="text-center text-xs text-sky-300">Har qator va ustunda 1, 2, 3, 4 bo'lsin</div>
-            <div class="grid grid-cols-4 gap-1.5 max-w-[280px] mx-auto p-2 glass-panel rounded-3xl">
-              ${userGrid.map((row, r) => row.map((v, c) => {
-                const isSel = sel && sel[0] === r && sel[1] === c;
-                return `
-                  <button data-r="${r}" data-c="${c}" class="sdk-cell aspect-square rounded-2xl font-extrabold text-lg flex items-center justify-center ${
-                    fixed[r][c] ? 'bg-slate-800/90 text-sky-300'
-                    : isSel ? 'bg-cyan-500 text-slate-950'
-                    : 'bg-sky-950/80 text-white border border-sky-400/25'
-                  }">${v || ''}</button>
-                `;
-              }).join('')).join('')}
-            </div>
-            ${solved ? `
-              <div class="text-center space-y-2">
-                <div class="text-emerald-300 font-bold text-sm">🎉 Sudoku yechildi!</div>
-                <button onclick="openGame('sudoku4')" class="px-6 py-2.5 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-xs">Yangi Sudoku</button>
-              </div>
-            ` : `
-              <div class="flex justify-center gap-2.5">
-                ${[1, 2, 3, 4].map(n => `
-                  <button data-n="${n}" class="sdk-num w-12 h-12 rounded-2xl glass-panel font-extrabold text-cyan-300 text-lg active:scale-95">${n}</button>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        `;
-
-        stage.querySelectorAll('.sdk-cell').forEach(b => {
-          b.onclick = () => {
-            const r = Number(b.dataset.r), c = Number(b.dataset.c);
-            if (!fixed[r][c]) { sel = [r, c]; haptic('light'); render(); }
-          };
-        });
-        stage.querySelectorAll('.sdk-num').forEach(b => {
-          b.onclick = () => {
-            if (!sel) return;
-            userGrid[sel[0]][sel[1]] = Number(b.dataset.n);
-            haptic('light');
-            render();
-          };
-        });
-      }
-      render();
-    }
-
-    // 22. SEHRLI KVADRAT (3x3 Magic Square)
-    function initMagicSquare(stage) {
-      const shift = rand(0, 5);
-      const sol = [8, 1, 6, 3, 5, 7, 4, 9, 2].map(v => v + shift);
-      const targetSum = 15 + shift * 3;
-      const hiddenIdx = [1, 3, 5, 7];
-      const curr = sol.map((v, i) => hiddenIdx.includes(i) ? null : v);
-      let activeIdx = hiddenIdx[0];
-
-      function render() {
-        const won = curr.every((v, i) => v === sol[i]);
-        if (won) updateRecord('magic_sq', getRecord('magic_sq') + 1);
-        const choices = shuffle(hiddenIdx.map(i => sol[i]));
-
-        stage.innerHTML = `
-          <div class="space-y-4 my-auto">
-            <div class="text-center text-xs text-sky-300">Har qator va ustun yig'indisi <b class="text-cyan-300 text-sm">${targetSum}</b> bo'lsin</div>
-            <div class="grid grid-cols-3 gap-2 max-w-[260px] mx-auto p-3 glass-panel rounded-3xl">
-              ${curr.map((v, i) => {
-                const isSlot = hiddenIdx.includes(i);
-                return `
-                  <button data-i="${i}" class="ms-slot aspect-square rounded-2xl font-extrabold text-xl flex items-center justify-center ${
-                    !isSlot ? 'bg-slate-800/80 text-sky-200'
-                    : activeIdx === i ? 'bg-cyan-500 text-slate-950'
-                    : 'bg-sky-950 border border-cyan-400/35 text-cyan-300'
-                  }">${v ?? '?'}</button>
-                `;
-              }).join('')}
-            </div>
-            ${won ? `
-              <div class="text-center space-y-2">
-                <div class="text-emerald-300 font-bold text-sm">✨ Sehrli kvadrat yechildi!</div>
-                <button onclick="openGame('magic_sq')" class="px-6 py-2.5 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-xs">Keyingisi</button>
-              </div>
-            ` : `
-              <div class="flex justify-center gap-2.5">
-                ${choices.map(num => `
-                  <button data-num="${num}" class="ms-pick px-4 py-3 rounded-2xl glass-panel font-bold text-white text-base active:scale-95">${num}</button>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        `;
-        stage.querySelectorAll('.ms-slot').forEach(b => {
-          b.onclick = () => {
-            const idx = Number(b.dataset.i);
-            if (hiddenIdx.includes(idx)) { activeIdx = idx; render(); }
-          };
-        });
-        stage.querySelectorAll('.ms-pick').forEach(b => {
-          b.onclick = () => {
-            curr[activeIdx] = Number(b.dataset.num);
-            haptic('light');
-            render();
-          };
-        });
-      }
-      render();
-    }
-
-    // 23. RAQAMLAR XOTIRASI
-    function initNumMemory(stage) {
-      let digitsLen = 3;
-
-      function startLevel() {
-        let numStr = '';
-        for (let i = 0; i < digitsLen; i++) numStr += rand(i === 0 ? 1 : 0, 9);
-
-        stage.innerHTML = `
-          <div class="glass-panel rounded-3xl p-8 text-center my-auto space-y-3">
-            <div class="text-xs text-sky-300">${digitsLen} xonali sonni eslab qoling...</div>
-            <div class="text-4xl font-mono font-extrabold tracking-widest text-cyan-300 animate-pulse">${numStr}</div>
-          </div>
-        `;
-
-        setTimeout(() => {
-          if (activeGameId !== 'num_mem') return;
-          stage.innerHTML = `
-            <div class="glass-panel rounded-3xl p-6 text-center my-auto space-y-4">
-              <div class="text-xs text-sky-300">Ko'rgan soningizni kiriting:</div>
-              <input id="memInp" type="number" autofocus class="w-full bg-slate-900 border border-cyan-400/40 rounded-2xl py-3 text-center font-mono text-2xl tracking-widest text-white focus:outline-none" />
-              <button id="memBtn" class="w-full py-3 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-sm">Tasdiqlash</button>
-            </div>
+            <div id="simonHint" style="font-size:12px; color:#7dd3fc;">Yongan kataklarni kuzating...</div>
           `;
-          document.getElementById('memBtn').onclick = () => {
-            const val = document.getElementById('memInp').value.trim();
-            if (val === numStr) {
-              haptic('success');
-              updateRecord('num_mem', digitsLen);
-              digitsLen++;
-              startLevel();
-            } else {
-              haptic('error');
-              stage.innerHTML = `
-                <div class="glass-panel rounded-3xl p-6 text-center my-auto space-y-3">
-                  <div class="text-3xl">🧠</div>
-                  <div class="text-base font-bold text-rose-300">Xato! To'g'ri son: ${numStr}</div>
-                  <div class="text-xs text-sky-300">Sizning javobingiz: ${val || '—'}</div>
-                  <button onclick="openGame('num_mem')" class="w-full py-3 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-sm">Qayta boshlash</button>
-                </div>
-              `;
-            }
-          };
-        }, 1800);
-      }
-      startLevel();
-    }
-
-    // 24. STROOP RANG-SON
-    function initStroop(stage) {
-      const colors = [
-        { name: 'KO‘K', hex: '#38bdf8' },
-        { name: 'YASHIL', hex: '#4ade80' },
-        { name: 'QIZIL', hex: '#fb7185' },
-        { name: 'SARIQ', hex: '#facc15' }
-      ];
-      createQuizEngine(stage, {
-        mode: 'timed',
-        duration: 30,
-        generator: () => {
-          const word = colors[rand(0, 3)];
-          const ink = colors[rand(0, 3)];
-          return {
-            sub: "So'z ma'nosini EMAS, matn RANGINI tanlang!",
-            prompt: `<span style="color:${ink.hex}">${word.name}</span>`,
-            answer: ink.name,
-            options: colors.map(c => c.name)
-          };
-        }
-      });
-    }
-
-    // 25. SONLI PIRAMIDA
-    function initPyramid(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const a = rand(2, 9), b = rand(2, 9), c = rand(2, 9);
-          const top = (a + b) + (b + c);
-          const opts = new Set([top]);
-          while (opts.size < 4) opts.add(top + rand(-6, 8));
-          return {
-            sub: "Qo'shni sonlar qo'shilib tepaga chiqadi",
-            prompt: `<div class="text-base space-y-1">
-              <div class="text-cyan-300">[ ? ]</div>
-              <div class="text-sky-300/60">[ ${a + b} ] &nbsp; [ ${b + c} ]</div>
-              <div>[ ${a} ] &nbsp; [ ${b} ] &nbsp; [ ${c} ]</div>
-            </div>`,
-            answer: top,
-            options: shuffle([...opts])
-          };
-        }
-      });
-    }
-
-    // 26. KASRLAR JANGI
-    function initFractions(stage) {
-      createQuizEngine(stage, {
-        mode: 'timed',
-        duration: 30,
-        generator: () => {
-          let n1 = rand(1, 7), d1 = rand(n1 + 1, 10);
-          let n2 = rand(1, 7), d2 = rand(n2 + 1, 10);
-          if (n1 / d1 === n2 / d2) n1++;
-          const f1 = `${n1}/${d1}`, f2 = `${n2}/${d2}`;
-          return {
-            sub: 'Qaysi kasr kattaroq?',
-            prompt: `${f1}   yoki   ${f2}`,
-            answer: n1 / d1 > n2 / d2 ? f1 : f2,
-            options: [f1, f2]
-          };
-        }
-      });
-    }
-
-    // 27. DARAJALAR
-    function initPowers(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const base = Math.random() > 0.35 ? 2 : 3;
-          const exp = base === 2 ? rand(2, 10) : rand(2, 5);
-          const ans = Math.pow(base, exp);
-          const opts = new Set([ans]);
-          while (opts.size < 4) opts.add(Math.max(4, ans + rand(-12, 16)));
-          return { sub: 'Darajani hisoblang', prompt: `${base}<sup>${exp}</sup> = ?`, answer: ans, options: shuffle([...opts]) };
-        }
-      });
-    }
-
-    // 28. YIG'INDI OVCHISI (Target Sum)
-    function initTargetSum(stage) {
-      let score = 0;
-
-      function round() {
-        const pool = Array.from({ length: 6 }, () => rand(2, 14));
-        const pickIdx = shuffle([0, 1, 2, 3, 4, 5]).slice(0, 3);
-        const target = pickIdx.reduce((s, i) => s + pool[i], 0);
-        let selected = new Set();
-
-        function render() {
-          const currentSum = [...selected].reduce((s, i) => s + pool[i], 0);
-          if (currentSum === target) {
-            haptic('success');
-            score++;
-            updateRecord('target_sum', score);
-            setTimeout(round, 250);
-          }
-
-          stage.innerHTML = `
-            <div class="space-y-4 my-auto">
-              <div class="glass-panel rounded-3xl p-5 text-center">
-                <div class="text-xs text-sky-300">Ball: ${score} • Maqsadli son:</div>
-                <div class="text-4xl font-extrabold text-cyan-300 my-1">${target}</div>
-                <div class="text-xs text-sky-200/70">Tanlangan yig'indi: <b>${currentSum}</b></div>
-              </div>
-              <div class="grid grid-cols-3 gap-2.5">
-                ${pool.map((n, i) => `
-                  <button data-i="${i}" class="ts-btn py-4 rounded-2xl font-extrabold text-lg transition ${
-                    selected.has(i) ? 'bg-cyan-500 text-slate-950 scale-95' : 'glass-panel text-white'
-                  }">${n}</button>
-                `).join('')}
-              </div>
-            </div>
-          `;
-          stage.querySelectorAll('.ts-btn').forEach(b => {
-            b.onclick = () => {
-              const i = Number(b.dataset.i);
-              if (selected.has(i)) selected.delete(i); else selected.add(i);
-              haptic('light');
-              render();
+          document.querySelectorAll(".simon-pad").forEach((btn) => {
+            btn.onclick = () => {
+              if (locked) return;
+              const idx = Number(btn.dataset.idx);
+              btn.classList.add("lit");
+              setTimeout(() => btn.classList.remove("lit"), 180);
+              if (idx === seq[userStep]) {
+                playTone(520 + userStep * 60, 0.07);
+                triggerHaptic("light");
+                userStep += 1;
+                if (userStep === seq.length) {
+                  scorePts += Math.round(35 * seq.length * d.mult);
+                  locked = true;
+                  const t = setTimeout(nextRound, 550);
+                  activeTimers.push(t);
+                }
+              } else {
+                penalize();
+                finishGame(game, Math.max(15, scorePts));
+              }
             };
           });
         }
-        render();
+
+        function nextRound() {
+          seq.push(Math.floor(Math.random() * 9));
+          userStep = 0;
+          locked = true;
+          buildGrid();
+          seq.forEach((cell, stepIdx) => {
+            const t1 = setTimeout(() => {
+              const pad = document.querySelector(`.simon-pad[data-idx="${cell}"]`);
+              if (pad) {
+                pad.classList.add("lit");
+                playTone(480 + cell * 35, 0.09);
+                setTimeout(() => pad.classList.remove("lit"), 320);
+              }
+              if (stepIdx === seq.length - 1) {
+                setTimeout(() => {
+                  locked = false;
+                  const hint = document.getElementById("simonHint");
+                  if (hint) hint.textContent = "Endi xuddi shu tartibda bosing!";
+                }, 360);
+              }
+            }, 480 * (stepIdx + 1));
+            activeTimers.push(t1);
+          });
+        }
+
+        nextRound();
+        return;
       }
-      round();
-    }
 
-    // 29. TEZ SANASH
-    function initFastCount(stage) {
-      const icons = ['💎', '⭐', '🔷', '⚡'];
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const count = rand(5, 16);
-          const ic = icons[rand(0, icons.length - 1)];
-          const opts = new Set([count]);
-          while (opts.size < 4) opts.add(Math.max(3, count + rand(-3, 4)));
-          return {
-            sub: 'Nechta belgi bor? Tez sanang!',
-            prompt: `<div class="text-xl tracking-widest leading-relaxed max-w-[240px] mx-auto">${Array(count).fill(ic).join(' ')}</div>`,
-            answer: count,
-            options: shuffle([...opts])
-          };
+      // 3. VAQT SNAYPERI (Chrono Stop)
+      if (game.mode === "sniper") {
+        const targetSec = state.difficulty === "easy" ? 2.5 : state.difficulty === "medium" ? 3.0 : 3.33;
+        let elapsed = 0;
+        const startT = performance.now();
+
+        arena.innerHTML = `
+          <div class="arena-hud">
+            <span>🎯 Maqsad: ${targetSec.toFixed(2)}s</span>
+            <span>Snayper</span>
+          </div>
+          <div id="chronoVal" style="font-size:38px; font-weight:900; color:#38bdf8;">0.00s</div>
+          <button class="btn-primary" id="stopChronoBtn" style="padding:13px 28px; font-size:15px;">🛑 TO'XTATISH</button>
+          <div style="font-size:11.5px; color:var(--text-muted);">Aynan ${targetSec.toFixed(2)} soniyada to'xtating!</div>
+        `;
+
+        const tick = setInterval(() => {
+          elapsed = (performance.now() - startT) / 1000;
+          const el = document.getElementById("chronoVal");
+          if (el) el.textContent = `${elapsed.toFixed(2)}s`;
+        }, 25);
+        activeTimers.push(tick);
+
+        document.getElementById("stopChronoBtn").onclick = () => {
+          clearInterval(tick);
+          const diff = Math.abs(elapsed - targetSec);
+          const accuracy = Math.max(0, 100 - Math.round(diff * 120));
+          scorePts = Math.max(15, Math.round(accuracy * 1.4 * d.mult));
+          finishGame(game, scorePts);
+        };
+        return;
+      }
+
+      // 4. KRIPTOKOD BUZISH
+      if (game.mode === "crack") {
+        const secret = Math.floor(10 + Math.random() * 89);
+        let tries = 5;
+        let hint = "10 dan 99 gacha maxfiy sonni toping";
+
+        function renderCrack() {
+          const opts = new Set([secret]);
+          while (opts.size < 4) {
+            const delta = Math.floor(Math.random() * 14) - 7;
+            const c = Math.min(99, Math.max(10, secret + (delta === 0 ? 3 : delta)));
+            opts.add(c);
+          }
+          const arr = [...opts].sort(() => Math.random() - 0.5);
+          arena.innerHTML = `
+            <div class="arena-hud">
+              <span>🔐 Urinish: ${tries}</span>
+              <span>Kod buzish</span>
+            </div>
+            <div style="font-size:14px; font-weight:700; color:#bae6fd;">${hint}</div>
+            <div class="choice-grid">
+              ${arr.map((n) => `<button class="choice-btn" onclick="guessCode(${n})">${n}</button>`).join("")}
+            </div>
+          `;
         }
-      });
-    }
 
-    // 30. MANTIQIY TAROZI
-    function initScaleLogic(stage) {
-      createQuizEngine(stage, {
-        mode: 'streak',
-        generator: () => {
-          const w = rand(3, 15);
-          const k = rand(2, 4);
-          const extra = rand(2, 12);
-          const total = k * w + extra;
-          const opts = new Set([w]);
-          while (opts.size < 4) opts.add(Math.max(1, w + rand(-4, 5)));
-          return {
-            sub: 'Tarozi muvozanatda. 💎 og‘irligi nechaga teng?',
-            prompt: `${Array(k).fill('💎').join(' + ')} + ${extra} kg  =  ${total} kg`,
-            answer: w,
-            options: shuffle([...opts])
-          };
+        window.guessCode = (num) => {
+          if (num === secret) {
+            scorePts = Math.round(tries * 32 * d.mult);
+            return finishGame(game, scorePts);
+          }
+          tries -= 1;
+          penalize();
+          if (tries <= 0) return finishGame(game, 15);
+          hint = num < secret ? `⬆️ ${num} dan KATTA` : `⬇️ ${num} dan KICHIK`;
+          renderCrack();
+        };
+
+        renderCrack();
+        return;
+      }
+
+      // 5. JUFTLIKNI TOP (Memory Cards)
+      if (game.mode === "pairs") {
+        const icons = ["🚀", "🌟", "🛸", "💎", "🪐", "⚡"];
+        const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+        let opened = [];
+        let matched = new Set();
+
+        function renderPairs() {
+          arena.innerHTML = `
+            <div class="arena-hud">
+              <span>🃏 Juftliklar: ${matched.size / 2} / 6</span>
+              <span>🏆 ${scorePts}</span>
+            </div>
+            <div class="pairs-grid">
+              ${deck.map((ic, idx) => {
+                const isOpen = opened.includes(idx) || matched.has(idx);
+                return `<button class="pair-card ${isOpen ? "open" : ""}" onclick="flipPair(${idx})">${isOpen ? ic : "?"}</button>`;
+              }).join("")}
+            </div>
+          `;
         }
-      });
+
+        window.flipPair = (idx) => {
+          if (opened.length >= 2 || opened.includes(idx) || matched.has(idx)) return;
+          opened.push(idx);
+          playTone(540, 0.05);
+          renderPairs();
+          if (opened.length === 2) {
+            const [a, b] = opened;
+            if (deck[a] === deck[b]) {
+              matched.add(a);
+              matched.add(b);
+              scorePts += Math.round(28 * d.mult);
+              opened = [];
+              triggerHaptic("light");
+              renderPairs();
+              if (matched.size === deck.length) finishGame(game, scorePts);
+            } else {
+              const t = setTimeout(() => {
+                opened = [];
+                renderPairs();
+              }, 520);
+              activeTimers.push(t);
+            }
+          }
+        };
+
+        renderPairs();
+        return;
+      }
+
+      // 6. CHAQLOQ REFLEKS
+      if (game.mode === "reflex") {
+        let ready = false;
+        let goTime = 0;
+
+        arena.innerHTML = `
+          <div class="arena-hud"><span>⚡ Refleks testi</span><span>Tezlik</span></div>
+          <div class="reflex-pad" id="refPad" style="background:rgba(239,68,68,0.24); color:#fca5a5;">
+            KUTING... Yashil bo'lganda bosing!
+          </div>
+        `;
+
+        const waitMs = 1200 + Math.floor(Math.random() * 2200);
+        const t = setTimeout(() => {
+          ready = true;
+          goTime = performance.now();
+          const pad = document.getElementById("refPad");
+          if (pad) {
+            pad.style.background = "rgba(16,185,129,0.34)";
+            pad.style.color = "#6ee7b7";
+            pad.textContent = "HOZIR BOSING! ⚡";
+          }
+        }, waitMs);
+        activeTimers.push(t);
+
+        document.getElementById("refPad").onclick = () => {
+          if (!ready) {
+            penalize();
+            return finishGame(game, 10);
+          }
+          const ms = Math.round(performance.now() - goTime);
+          const pts = Math.max(20, Math.round((550 - Math.min(480, ms)) * 0.35 * d.mult));
+          finishGame(game, pts);
+        };
+        return;
+      }
+
+      // 7 & 8. TEZKOR MATH / STROOP RANG TUZOG'I
+      let timeLeft = d.time;
+      let ans = "";
+
+      function nextQuestion() {
+        if (game.mode === "stroop") {
+          const colors = [
+            { name: "KO'K", hex: "#60a5fa" },
+            { name: "QIZIL", hex: "#f87171" },
+            { name: "YASHIL", hex: "#34d399" },
+            { name: "SARIQ", hex: "#fbbf24" }
+          ];
+          const word = colors[Math.floor(Math.random() * colors.length)];
+          const ink = colors[Math.floor(Math.random() * colors.length)];
+          ans = ink.name;
+          arena.innerHTML = `
+            <div class="arena-hud"><span>⏱️ ${timeLeft}s</span><span>🔥 x${combo} • ${scorePts}</span></div>
+            <div style="font-size:12px; color:var(--text-muted);">So'zning RANGINI tanlang:</div>
+            <div style="font-size:30px; font-weight:900; color:${ink.hex};">${word.name}</div>
+            <div class="choice-grid">
+              ${colors.map((c) => `<button class="choice-btn" onclick="checkQuiz('${c.name}')">${c.name}</button>`).join("")}
+            </div>
+          `;
+        } else {
+          const a = Math.floor(Math.random() * 24) + 3;
+          const b = Math.floor(Math.random() * 19) + 2;
+          const res = a + b;
+          ans = String(res);
+          const opts = new Set([res, res + 2, Math.max(1, res - 3), res + 5]);
+          arena.innerHTML = `
+            <div class="arena-hud"><span>⏱️ ${timeLeft}s</span><span>🔥 x${combo} • ${scorePts}</span></div>
+            <div style="font-size:30px; font-weight:900; color:#e0f2fe;">${a} + ${b} = ?</div>
+            <div class="choice-grid">
+              ${[...opts].sort(() => Math.random() - 0.5).map((v) => `<button class="choice-btn" onclick="checkQuiz('${v}')">${v}</button>`).join("")}
+            </div>
+          `;
+        }
+      }
+
+      window.checkQuiz = (val) => {
+        if (val === ans) {
+          scorePts += Math.round(16 * combo * d.mult);
+          combo = Math.min(5, combo + 1);
+          playTone(720, 0.06);
+          triggerHaptic("light");
+          nextQuestion();
+        } else {
+          penalize();
+          nextQuestion();
+        }
+      };
+
+      nextQuestion();
+      const qTimer = setInterval(() => {
+        timeLeft -= 1;
+        if (timeLeft <= 0) finishGame(game, Math.max(15, scorePts));
+      }, 1000);
+      activeTimers.push(qTimer);
     }
 
-    // Initial Render on Load
-    renderTop5();
-    renderGames();
+    function finishGame(game, earned) {
+      clearAllTimers();
+      const finalScore = Math.max(10, earned);
+      state.totalScore += finalScore;
+      if (finalScore > (state.scoresByGame[game.id] || 0)) {
+        state.scoresByGame[game.id] = finalScore;
+      }
+      saveState();
+
+      playTone(880, 0.14);
+      triggerHaptic("success");
+      showToast(`+${finalScore} ball!`);
+
+      const nextId = game.id < GAMES.length ? game.id + 1 : 1;
+      const arena = document.getElementById("gameArena");
+      arena.innerHTML = `
+        <div style="font-size:34px;">🏆</div>
+        <div style="font-size:20px; font-weight:900; color:#bae6fd;">+${finalScore} Ball!</div>
+        <p style="font-size:12px; color:var(--text-muted);">${game.title} yakunlandi</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button class="btn-primary" onclick="startGameSession(currentGame)">Yana o'ynash</button>
+          <button class="choice-btn" onclick="openGame(${nextId})">Keyingi o'yin →</button>
+          <button class="choice-btn" onclick="closeGameModal()">Yopish</button>
+        </div>
+      `;
+
+      renderTop5();
+      renderAll108Clouds();
+      renderProfile();
+      document.getElementById("topScorePill").textContent = `🏆 ${state.totalScore}`;
+
+      if (state.autoNext) {
+        const t = setTimeout(() => {
+          if (currentGame) openGame(nextId);
+        }, 3000);
+        activeTimers.push(t);
+      }
+    }
+
+    // Navigatsiya va Nastroyka hodisalari
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        triggerHaptic("light");
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${tab}`));
+        if (tab === "profile") renderProfile();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderAll108Clouds();
+    });
+
+    document.querySelectorAll(".diff-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.difficulty = btn.dataset.diff;
+        saveState();
+        triggerHaptic("medium");
+        playTone(620, 0.07);
+        refreshAll();
+        showToast(`Daraja: ${getDiffMeta().label}`);
+      });
+    });
+
+    document.getElementById("optTheme").addEventListener("change", (e) => { state.theme = e.target.value; saveState(); applyVisualSettings(); });
+    document.getElementById("optCloudSpeed").addEventListener("change", (e) => { state.cloudSpeed = e.target.value; saveState(); refreshAll(); });
+    document.getElementById("optToneStyle").addEventListener("change", (e) => { state.toneStyle = e.target.value; saveState(); playTone(660, 0.09); });
+    document.getElementById("optSound").addEventListener("change", (e) => { state.sound = e.target.checked; saveState(); if (state.sound) playTone(700, 0.08); });
+    document.getElementById("optHaptic").addEventListener("change", (e) => { state.haptic = e.target.checked; saveState(); triggerHaptic("light"); });
+    document.getElementById("optHardcore").addEventListener("change", (e) => { state.hardcore = e.target.checked; saveState(); });
+    document.getElementById("optAutoNext").addEventListener("change", (e) => { state.autoNext = e.target.checked; saveState(); });
+    document.getElementById("optAnimations").addEventListener("change", (e) => { state.animations = e.target.checked; saveState(); applyVisualSettings(); });
+    document.getElementById("optExpand").addEventListener("change", (e) => { state.expand = e.target.checked; saveState(); applyVisualSettings(); });
+
+    document.getElementById("btnEditNick").addEventListener("click", () => {
+      const val = prompt("Yangi o'yinchi taxallusingizni kiriting:", state.customNick || "");
+      if (val !== null) {
+        state.customNick = val.trim();
+        saveState();
+        renderProfile();
+        showToast("Taxallus saqlandi!");
+      }
+    });
+
+    document.getElementById("btnResetStats").addEventListener("click", () => {
+      state.totalScore = 0;
+      state.totalPlays = 0;
+      state.scoresByGame = {};
+      state.playsByGame = {};
+      saveState();
+      triggerHaptic("warning");
+      refreshAll();
+      showToast("Statistika tozalandi!");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeGameModal);
+    document.getElementById("gameModal").addEventListener("click", (e) => {
+      if (e.target.id === "gameModal") closeGameModal();
+    });
+
+    refreshAll();
   </script>
 </body>
 </html>
-```
