@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AbyssArcade — 108+ Cloud Mini Games</title>
+  <title>AbyssArcade — 108+ Mini Games</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -20,6 +20,7 @@
       --warn: #f59e0b;
       --danger: #ef4444;
       --cloud-speed: 52s;
+      --float-speed: 5.5s;
       --radius-lg: 20px;
       --radius-md: 14px;
     }
@@ -103,20 +104,14 @@
       margin-bottom: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
+      width: 38px; height: 38px;
       border-radius: 12px;
       background: linear-gradient(145deg, #1e3a8a, #080e20);
       border: 1px solid var(--border-glow);
-      display: grid;
-      place-items: center;
+      display: grid; place-items: center;
       font-size: 19px;
       box-shadow: 0 0 18px rgba(59, 130, 246, 0.28);
     }
@@ -193,10 +188,8 @@
 
     .rank-badge {
       position: absolute;
-      top: 6px;
-      left: 6px;
-      font-size: 10px;
-      font-weight: 800;
+      top: 6px; left: 6px;
+      font-size: 10px; font-weight: 800;
       padding: 2px 6px;
       border-radius: 999px;
       background: rgba(59, 130, 246, 0.25);
@@ -210,7 +203,7 @@
     .top5-name { font-size: 11.5px; font-weight: 700; line-height: 1.2; }
     .top5-meta { font-size: 10px; color: var(--accent-cyan); font-weight: 600; }
 
-    /* BULUTDEK SUZUVCHI LENTALAR */
+    /* ENG KO'P O'YNALGANLAR (CHAPGA SEKIN YURADIGAN BULUT LENTA) */
     .cloud-rail-wrap {
       position: relative;
       overflow: hidden;
@@ -267,13 +260,11 @@
     .cloud-item:hover { transform: translateY(-2px) scale(1.02); border-color: var(--accent-cyan); }
 
     .cloud-icon {
-      width: 34px;
-      height: 34px;
+      width: 34px; height: 34px;
       border-radius: 50%;
       background: rgba(14, 30, 68, 0.95);
       border: 1px solid rgba(56, 189, 248, 0.32);
-      display: grid;
-      place-items: center;
+      display: grid; place-items: center;
       font-size: 17px;
       flex-shrink: 0;
     }
@@ -281,20 +272,12 @@
     .cloud-title { font-size: 12px; font-weight: 700; white-space: nowrap; }
     .cloud-plays { font-size: 10px; color: #7dd3fc; }
 
-    /* BARCHA 108 O'YINLAR UCHUN BULUTLI OQIMLAR */
-    .stream-group {
-      margin-bottom: 12px;
-    }
-    .stream-group:last-child { margin-bottom: 0; }
-    .stream-label {
+    /* QIDIRUV VA KATEGORIYA FILTRLARI */
+    .controls-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      color: #bfdbfe;
-      margin-bottom: 6px;
-      padding: 0 2px;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
     }
 
     .search-input {
@@ -306,9 +289,127 @@
       color: var(--text-main);
       font-size: 13px;
       outline: none;
-      margin-bottom: 10px;
     }
     .search-input:focus { border-color: var(--accent-cyan); }
+
+    .cat-chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .cat-chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      background: rgba(10, 20, 44, 0.92);
+      border: 1px solid var(--border-dim);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, #1d4ed8, #0e7490);
+      color: #fff;
+      border-color: rgba(125, 211, 252, 0.5);
+    }
+
+    /* KETMA-KET TAXLANGAN, LEKIN BULUTDEK SILJIB TURADIGAN 108 O'YIN SETKASI */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 560px) {
+      .games-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @keyframes gentleCloudFloat {
+      0%, 100% { transform: translate(0px, 0px); }
+      33% { transform: translate(-2.5px, -3px); }
+      66% { transform: translate(2.5px, -1.5px); }
+    }
+
+    .game-card {
+      background: radial-gradient(circle at 25% 15%, rgba(23, 47, 102, 0.78), rgba(6, 12, 26, 0.96));
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px rgba(2, 6, 23, 0.45);
+      animation: gentleCloudFloat var(--float-speed) ease-in-out infinite;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .game-card:nth-child(2n) { animation-delay: -1.4s; }
+    .game-card:nth-child(3n) { animation-delay: -2.8s; }
+    .game-card:nth-child(4n) { animation-delay: -4.1s; }
+
+    .game-card.paused-float { animation-play-state: paused; }
+
+    .game-card:hover {
+      animation-play-state: paused;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 10px 24px rgba(34, 211, 238, 0.16);
+    }
+
+    .game-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .game-num {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .game-cat-tag { font-size: 10px; color: var(--accent-cyan); font-weight: 600; }
+    .game-title { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .game-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .game-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #93c5fd;
+      padding-top: 5px;
+      border-top: 1px solid rgba(56, 139, 253, 0.12);
+    }
+
+    .play-mini-btn {
+      background: rgba(37, 99, 235, 0.3);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #dbeafe;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
 
     /* DARAJA TANLAGICH */
     .diff-segmented {
@@ -433,7 +534,7 @@
     .badge-chip { background: rgba(14, 28, 60, 0.92); border: 1px solid rgba(96, 165, 250, 0.32); border-radius: 11px; padding: 6px 10px; font-size: 11px; font-weight: 600; }
     .badge-chip.locked { opacity: 0.4; border-style: dashed; }
 
-    /* O'YIN ARENASI VA ICHIDAGI SUZUVCHI BULUTLAR */
+    /* O'YIN ARENASI */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -490,7 +591,6 @@
       text-align: center;
     }
 
-    /* Arena ichidagi bulutdek suzuvchi tumanliklar */
     .arena-clouds {
       position: absolute;
       inset: 0;
@@ -540,7 +640,6 @@
       border: 1px solid rgba(56, 139, 253, 0.2);
     }
 
-    /* Kosmik ovchi maydoni */
     .space-field {
       position: relative;
       width: 100%;
@@ -553,11 +652,9 @@
 
     .fly-target {
       position: absolute;
-      width: 54px;
-      height: 54px;
+      width: 54px; height: 54px;
       border-radius: 50%;
-      display: grid;
-      place-items: center;
+      display: grid; place-items: center;
       font-size: 24px;
       cursor: pointer;
       transition: left 0.35s ease, top 0.35s ease, transform 0.1s ease;
@@ -573,7 +670,6 @@
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
     }
 
-    /* Simon xotira kataklari */
     .simon-grid {
       display: grid;
       grid-template-columns: repeat(3, 64px);
@@ -596,7 +692,6 @@
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.8);
     }
 
-    /* Juftlik kartalari */
     .pairs-grid {
       display: grid;
       grid-template-columns: repeat(4, 56px);
@@ -609,8 +704,7 @@
       background: linear-gradient(145deg, #173069, #09142e);
       border: 1px solid rgba(96, 165, 250, 0.35);
       font-size: 22px;
-      display: grid;
-      place-items: center;
+      display: grid; place-items: center;
       cursor: pointer;
     }
     .pair-card.open {
@@ -641,10 +735,8 @@
       width: 100%;
       height: 155px;
       border-radius: 16px;
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      font-weight: 800;
+      display: grid; place-items: center;
+      font-size: 18px; font-weight: 800;
       cursor: pointer;
       border: 2px solid rgba(255, 255, 255, 0.15);
     }
@@ -721,52 +813,47 @@
         <div class="brand-logo">🌌</div>
         <div>
           <h1>AbyssArcade</h1>
-          <p id="gamesCountLabel">108 ta o'yin • Bulutli oqim</p>
+          <p id="gamesCountLabel"></p>
         </div>
       </div>
       <div class="header-pills">
-        <div class="pill" id="topDiffPill">🔵 O'rta</div>
+        <div class="pill" id="topDiffPill"></div>
         <div class="pill" id="topScorePill">🏆 0</div>
       </div>
     </header>
 
     <!-- 1. O'YINLAR -->
     <main class="view active" id="view-games">
-      <!-- TOP 5 -->
       <section class="section-card">
         <div class="section-head">
-          <div class="section-title">👑 O'yinlar TOP-5ligi</div>
-          <div class="section-sub">Eng yuqori rekordlar</div>
+          <div class="section-title" id="top5Title"></div>
+          <div class="section-sub" id="top5Sub"></div>
         </div>
         <div class="top5-grid" id="top5Grid"></div>
       </section>
 
-      <!-- ENG KO'P O'YNALGANLAR (BULUTDEK CHAPGA YURADI) -->
       <section class="section-card">
         <div class="section-head">
-          <div class="section-title">☁️ Eng ko'p o'ynalgan o'yinlar</div>
-          <div class="section-sub" id="cloudStatusLabel">Chapga sekin suzmoqda</div>
+          <div class="section-title" id="mostPlayedTitle"></div>
+          <div class="section-sub" id="cloudStatusLabel"></div>
         </div>
         <div class="cloud-rail-wrap">
           <div class="cloud-track" id="cloudTrack"></div>
         </div>
       </section>
 
-      <!-- BARCHA 108 O'YINLAR (BULUTLI OQIMLARDA) -->
       <section class="section-card">
         <div class="section-head">
-          <div class="section-title">🎮 Barcha 108 ta o'yin</div>
-          <div class="section-sub" id="filteredCountLabel">6 ta bulut oqimi</div>
+          <div class="section-title" id="allGamesTitle"></div>
+          <div class="section-sub" id="filteredCountLabel"></div>
         </div>
 
-        <input
-          type="text"
-          class="search-input"
-          id="searchInput"
-          placeholder="108 ta o'yin ichidan qidiring (masalan: Snayper, Simon, Kosmos, Math...)"
-        />
+        <div class="controls-bar">
+          <input type="text" class="search-input" id="searchInput" />
+          <div class="cat-chips" id="catChips"></div>
+        </div>
 
-        <div id="allCloudsContainer"></div>
+        <div class="games-grid" id="gamesGrid"></div>
       </section>
     </main>
 
@@ -774,121 +861,122 @@
     <section class="view" id="view-settings">
       <div class="section-card">
         <div class="section-head">
-          <div class="section-title">🎯 O'yinlar darajasi</div>
-          <div class="section-sub">3 ta daraja</div>
+          <div class="section-title" id="diffSectionTitle"></div>
+          <div class="section-sub" id="diffSectionSub"></div>
         </div>
         <div class="diff-segmented">
-          <button class="diff-btn" data-diff="easy">🟢 Oson<span>Sekin • 1x ball</span></button>
-          <button class="diff-btn" data-diff="medium">🔵 O'rta<span>Me'yor • 1.5x ball</span></button>
-          <button class="diff-btn" data-diff="hard">🔴 Qiyin<span>Tez • 2.2x ball</span></button>
+          <button class="diff-btn" data-diff="easy" id="diffEasyBtn"></button>
+          <button class="diff-btn" data-diff="medium" id="diffMedBtn"></button>
+          <button class="diff-btn" data-diff="hard" id="diffHardBtn"></button>
         </div>
       </div>
 
       <div class="section-card">
         <div class="section-head">
-          <div class="section-title">⚙️ Kengaytirilgan imkoniyatlar</div>
-          <div class="section-sub">To'liq nazorat</div>
+          <div class="section-title" id="advSettingsTitle"></div>
+          <div class="section-sub" id="advSettingsSub"></div>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>🎨 To'q ko'k / Qora palitra</h4>
-            <p>Ko'zga yoqadigan tungi rang ohangi</p>
+            <h4 id="lblLang"></h4>
+            <p id="descLang"></p>
           </div>
-          <select class="select-box" id="optTheme">
-            <option value="abyss">Zulmat Ko'k</option>
-            <option value="ocean">Chuqur Okean</option>
-            <option value="quantum">Kvant Qora</option>
+          <select class="select-box" id="optLang">
+            <option value="uz">🇺🇿 O'zbek</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="kk">🇰🇿 Қазақша</option>
+            <option value="es">🇪🇸 Español</option>
           </select>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>☁️ Bulutlar suzish tezligi</h4>
-            <p>Barcha bulutli o'yin oqimlari tezligi</p>
+            <h4 id="lblTheme"></h4>
+            <p id="descTheme"></p>
           </div>
-          <select class="select-box" id="optCloudSpeed">
-            <option value="76s">Juda sekin (Bulut)</option>
-            <option value="52s">Sekin (Standart)</option>
-            <option value="30s">Yengil tez</option>
-            <option value="paused">To'xtatilgan</option>
-          </select>
+          <select class="select-box" id="optTheme"></select>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>🎵 Ovoz tembri</h4>
-            <p>O'yin effektlari ovoz uslubi</p>
+            <h4 id="lblCloudSpeed"></h4>
+            <p id="descCloudSpeed"></p>
           </div>
-          <select class="select-box" id="optToneStyle">
-            <option value="sine">Kosmik yumshoq</option>
-            <option value="triangle">Klassik arkada</option>
-            <option value="square">Retro 8-bit</option>
-          </select>
+          <select class="select-box" id="optCloudSpeed"></select>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>🔊 Ovoz effektlari</h4>
-            <p>Bosish, kombo va yutuq tovushlari</p>
+            <h4 id="lblToneStyle"></h4>
+            <p id="descToneStyle"></p>
+          </div>
+          <select class="select-box" id="optToneStyle"></select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <h4 id="lblSound"></h4>
+            <p id="descSound"></p>
           </div>
           <label class="switch"><input type="checkbox" id="optSound" /><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>📳 Vibratsiya (Haptic)</h4>
-            <p>Nishon urilganda va kombo paytida tebranish</p>
+            <h4 id="lblHaptic"></h4>
+            <p id="descHaptic"></p>
           </div>
           <label class="switch"><input type="checkbox" id="optHaptic" /><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>💀 Hardcore xato jarimasi</h4>
-            <p>Xato bosilganda balldan -10 ayirish</p>
+            <h4 id="lblHardcore"></h4>
+            <p id="descHardcore"></p>
           </div>
           <label class="switch"><input type="checkbox" id="optHardcore" /><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>⏭️ Avto-keyingi o'yin</h4>
-            <p>O'yin tugagach 3 soniyada keyingi o'yinga o'tish</p>
+            <h4 id="lblAutoNext"></h4>
+            <p id="descAutoNext"></p>
           </div>
           <label class="switch"><input type="checkbox" id="optAutoNext" /><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>✨ Animatsiyalar va suzish</h4>
-            <p>Arena va sahifadagi silliq harakatlar</p>
+            <h4 id="lblAnimations"></h4>
+            <p id="descAnimations"></p>
           </div>
           <label class="switch"><input type="checkbox" id="optAnimations" /><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>📱 To'liq ekran (Expand)</h4>
-            <p>Telegram Mini App oynasini maksimal ochish</p>
+            <h4 id="lblExpand"></h4>
+            <p id="descExpand"></p>
           </div>
           <label class="switch"><input type="checkbox" id="optExpand" /><span class="slider"></span></label>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>✏️ O'yinchi taxallusini o'zgartirish</h4>
-            <p>Profilda ko'rinadigan shaxsiy ism</p>
+            <h4 id="lblNick"></h4>
+            <p id="descNick"></p>
           </div>
-          <button class="btn-primary" id="btnEditNick">Tahrirlash</button>
+          <button class="btn-primary" id="btnEditNick"></button>
         </div>
 
         <div class="setting-row">
           <div class="setting-info">
-            <h4>🗑️ Barcha statistikani tozalash</h4>
-            <p>Ballar, rekordlar va o'ynash sonini nollash</p>
+            <h4 id="lblReset"></h4>
+            <p id="descReset"></p>
           </div>
-          <button class="btn-danger" id="btnResetStats">Tozalash</button>
+          <button class="btn-danger" id="btnResetStats"></button>
         </div>
       </div>
     </section>
@@ -900,27 +988,27 @@
           <div class="avatar-box" id="profileAvatar">A</div>
           <div style="flex:1; min-width:0;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <h2 id="profileName" style="font-size:17px; font-weight:800;">O'yinchi</h2>
-              <span class="pill" id="profileRankBadge">Lv.1 Yangi</span>
+              <h2 id="profileName" style="font-size:17px; font-weight:800;"></h2>
+              <span class="pill" id="profileRankBadge"></span>
             </div>
-            <p id="profileUsername" style="font-size:12px; color:var(--text-muted); margin-top:2px;">@player</p>
+            <p id="profileUsername" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></p>
             <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpFill" style="width:10%;"></div></div>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;" id="xpText">0 / 250 XP</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;" id="xpText"></div>
           </div>
         </div>
 
         <div class="stats-grid">
-          <div class="stat-box"><div class="lbl">Jami ball</div><div class="val" id="statTotalScore">0</div></div>
-          <div class="stat-box"><div class="lbl">O'ynalgan o'yinlar</div><div class="val" id="statTotalPlays">0</div></div>
-          <div class="stat-box"><div class="lbl">Sevimli o'yin</div><div class="val" id="statFavGame" style="font-size:13px;">Hali yo'q</div></div>
-          <div class="stat-box"><div class="lbl">Joriy daraja</div><div class="val" id="statDiff" style="font-size:14px;">O'rta</div></div>
+          <div class="stat-box"><div class="lbl" id="lblStatScore"></div><div class="val" id="statTotalScore">0</div></div>
+          <div class="stat-box"><div class="lbl" id="lblStatPlays"></div><div class="val" id="statTotalPlays">0</div></div>
+          <div class="stat-box"><div class="lbl" id="lblStatFav"></div><div class="val" id="statFavGame" style="font-size:13px;"></div></div>
+          <div class="stat-box"><div class="lbl" id="lblStatDiff"></div><div class="val" id="statDiff" style="font-size:14px;"></div></div>
         </div>
       </div>
 
       <div class="section-card">
         <div class="section-head">
-          <div class="section-title">🏅 Yutuqlar (Badges)</div>
-          <div class="section-sub" id="badgesCount">0 / 6 ochilgan</div>
+          <div class="section-title" id="badgesTitle"></div>
+          <div class="section-sub" id="badgesCount"></div>
         </div>
         <div class="badges-wrap" id="badgesWrap"></div>
       </div>
@@ -932,8 +1020,8 @@
     <div class="game-modal">
       <div class="modal-head">
         <div>
-          <div id="modalGameTitle" style="font-size:15.5px; font-weight:800;">O'yin</div>
-          <div id="modalGameSub" style="font-size:11px; color:var(--text-muted);">Daraja • Janr</div>
+          <div id="modalGameTitle" style="font-size:15.5px; font-weight:800;"></div>
+          <div id="modalGameSub" style="font-size:11px; color:var(--text-muted);"></div>
         </div>
         <button class="close-btn" id="closeModalBtn">✕</button>
       </div>
@@ -949,54 +1037,311 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="games"><span>🎮</span><span>O'yinlar</span></button>
-    <button class="nav-btn" data-tab="settings"><span>⚙️</span><span>Nastroyka</span></button>
-    <button class="nav-btn" data-tab="profile"><span>👤</span><span>Profil</span></button>
+    <button class="nav-btn active" data-tab="games"><span>🎮</span><span id="navGames"></span></button>
+    <button class="nav-btn" data-tab="settings"><span>⚙️</span><span id="navSettings"></span></button>
+    <button class="nav-btn" data-tab="profile"><span>👤</span><span id="navProfile"></span></button>
   </nav>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) tg.ready();
 
-    const STORAGE_KEY = "abyss_arcade_v2_state";
+    const STORAGE_KEY = "abyss_arcade_v4_state";
 
-    const STREAMS = [
-      { key: "Kosmos", label: "🚀 Kosmik Ovchi & Bomba", mode: "hunter", icon: "🛸" },
-      { key: "Xotira", label: "🧠 Simon Xotira Matrix", mode: "simon", icon: "💠" },
-      { key: "Refleks", label: "⚡ Refleks & Vaqt Snayperi", mode: "sniper", icon: "🎯" },
-      { key: "Aql & Math", label: "🧮 Tezkor Math & Kriptokod", mode: "crack", icon: "🔐" },
-      { key: "Arkada", label: "🃏 Juftlik & Rang Tuzog'i", mode: "pairs", icon: "🃏" },
-      { key: "Tezlik", label: "🌟 Chaqmoq Reaksiya", mode: "reflex", icon: "⚡" }
-    ];
+    const I18N = {
+      uz: {
+        navGames: "O'yinlar", navSettings: "Nastroyka", navProfile: "Profil",
+        gamesSub: "{n} ta o'yin • {diff}",
+        top5Title: "👑 O'yinlar TOP-5ligi", top5Sub: "Eng yuqori rekordlar", record: "Rekord",
+        mostPlayedTitle: "☁️ Eng ko'p o'ynalgan o'yinlar",
+        cloudLeft: "Chapga sekin suzmoqda", cloudPaused: "To'xtatilgan",
+        playsUnit: "o'yin", allGamesTitle: "🎮 Barcha o'yinlar ({n})",
+        showingCount: "{n} ta ko'rsatilmoqda",
+        searchPh: "108 ta o'yin ichidan qidiring...",
+        playBtn: "O'ynash",
+        cats: ["Barchasi", "Kosmos", "Xotira", "Refleks", "Aql & Math", "Arkada", "Tezlik"],
+        catDesc: {
+          "Kosmos": "Harakatlanuvchi nishonlarni uring, bombadan qoching.",
+          "Xotira": "Yongan kataklar ketma-ketligini eslab takrorlang.",
+          "Refleks": "Soniyomerni belgilangan nuqtada aniq to'xtating.",
+          "Aql & Math": "Maxfiy kod va misollarni vaqt ichida yeching.",
+          "Arkada": "Bir xil juftliklar va rang tuzog'ini toping.",
+          "Tezlik": "Yashil chiroq yongan zahoti chaqmoqdek bosing."
+        },
+        diffSectionTitle: "🎯 O'yinlar darajasi", diffSectionSub: "3 ta daraja",
+        easy: "🟢 Oson", easySub: "Sekin • 1x ball",
+        med: "🔵 O'rta", medSub: "Me'yor • 1.5x ball",
+        hard: "🔴 Qiyin", hardSub: "Tez • 2.2x ball",
+        advSettingsTitle: "⚙️ Kengaytirilgan imkoniyatlar", advSettingsSub: "To'liq nazorat",
+        lblLang: "🌐 Til / Language", descLang: "Ilova interfeysi tili (5 til)",
+        lblTheme: "🎨 To'q ko'k / Qora palitra", descTheme: "Ko'zga yoqadigan tungi rang ohangi",
+        themes: [["abyss", "Zulmat Ko'k"], ["ocean", "Chuqur Okean"], ["quantum", "Kvant Qora"]],
+        lblCloudSpeed: "☁️ Bulutlar siljish tezligi", descCloudSpeed: "Bulutli lenta va kartalar siljishi",
+        speeds: [["76s", "Juda sekin"], ["52s", "Sekin"], ["30s", "Yengil tez"], ["paused", "To'xtatilgan"]],
+        lblToneStyle: "🎵 Ovoz tembri", descToneStyle: "O'yin effektlari ovoz uslubi",
+        tones: [["sine", "Kosmik yumshoq"], ["triangle", "Klassik arkada"], ["square", "Retro 8-bit"]],
+        lblSound: "🔊 Ovoz effektlari", descSound: "Bosish, kombo va yutuq tovushlari",
+        lblHaptic: "📳 Vibratsiya (Haptic)", descHaptic: "Nishon urilganda tebranish",
+        lblHardcore: "💀 Hardcore xato jarimasi", descHardcore: "Xato bosilganda -10 ball",
+        lblAutoNext: "⏭️ Avto-keyingi o'yin", descAutoNext: "3 soniyada keyingi o'yinga o'tish",
+        lblAnimations: "✨ Animatsiyalar va yengil siljish", descAnimations: "Kartalar va sahifadagi harakatlar",
+        lblExpand: "📱 To'liq ekran (Expand)", descExpand: "Oynani maksimal balandlikka yoyish",
+        lblNick: "✏️ O'yinchi taxallusi", descNick: "Profilda ko'rinadigan ism", editBtn: "Tahrirlash",
+        lblReset: "🗑️ Statistikani tozalash", descReset: "Ballar va o'ynash sonini nollash", resetBtn: "Tozalash",
+        defaultNick: "O'yinchi", noneYet: "Hali yo'q",
+        lblStatScore: "Jami ball", lblStatPlays: "O'ynalgan o'yinlar", lblStatFav: "Sevimli o'yin", lblStatDiff: "Joriy daraja",
+        badgesTitle: "🏅 Yutuqlar", badgesCount: "{a} / {b} ochilgan",
+        badges: ["🌟 Ilk parvoz", "🔥 10 o'yin", "⚡ 300 ball", "💎 1200 ball", "👑 25 o'yin", "💀 Qiyin usta"],
+        hunterTip: "Yulduzni uring, 💣 bombaga tegmang!",
+        simonRound: "Raund", simonWatch: "Yongan kataklarni kuzating...", simonRepeat: "Endi shu tartibda bosing!",
+        sniperGoal: "Maqsad", sniperStop: "🛑 TO'XTATISH", sniperTip: "Belgilangan vaqtda to'xtating!",
+        crackTries: "Urinish", crackStart: "10 dan 99 gacha sonni toping", crackHigh: "⬆️ {n} dan KATTA", crackLow: "⬇️ {n} dan KICHIK",
+        pairsFound: "Juftliklar",
+        reflexWait: "KUTING... Yashil bo'lganda bosing!", reflexGo: "HOZIR BOSING! ⚡",
+        stroopPrompt: "So'zning RANGINI tanlang:",
+        plusPts: "+{n} Ball!", finishedText: "yakunlandi", playAgain: "Yana o'ynash", nextGame: "Keyingi o'yin →", closeBtn: "Yopish",
+        nickPrompt: "Yangi taxallusingizni kiriting:", nickSaved: "Taxallus saqlandi!", statsCleared: "Statistika tozalandi!"
+      },
+      ru: {
+        navGames: "Игры", navSettings: "Настройки", navProfile: "Профиль",
+        gamesSub: "{n} игр • {diff}",
+        top5Title: "👑 ТОП-5 игр", top5Sub: "Лучшие рекорды", record: "Рекорд",
+        mostPlayedTitle: "☁️ Самые популярные игры",
+        cloudLeft: "Медленно плывут влево", cloudPaused: "На паузе",
+        playsUnit: "игр", allGamesTitle: "🎮 Все игры ({n})",
+        showingCount: "Показано: {n}",
+        searchPh: "Поиск среди 108 игр...",
+        playBtn: "Играть",
+        cats: ["Все", "Космос", "Память", "Реакция", "Логика & Math", "Аркада", "Скорость"],
+        catDesc: {
+          "Космос": "Попадайте по целям и избегайте бомб.",
+          "Память": "Запоминайте подсветку клеток и повторяйте.",
+          "Реакция": "Остановите таймер точно в заданной точке.",
+          "Логика & Math": "Решайте примеры и взламывайте код.",
+          "Аркада": "Находите пары и не попадитесь в ловушку цвета.",
+          "Скорость": "Нажмите мгновенно при зеленом сигнале."
+        },
+        diffSectionTitle: "🎯 Сложность игр", diffSectionSub: "3 уровня",
+        easy: "🟢 Легкий", easySub: "Плавно • 1x очков",
+        med: "🔵 Средний", medSub: "Норма • 1.5x очков",
+        hard: "🔴 Сложный", hardSub: "Быстро • 2.2x очков",
+        advSettingsTitle: "⚙️ Расширенные настройки", advSettingsSub: "Полный контроль",
+        lblLang: "🌐 Язык / Language", descLang: "Язык интерфейса (5 языков)",
+        lblTheme: "🎨 Темно-синяя / Черная тема", descTheme: "Комфортная ночная палитра",
+        themes: [["abyss", "Темный Синий"], ["ocean", "Глубокий Океан"], ["quantum", "Квантовый Черный"]],
+        lblCloudSpeed: "☁️ Скорость облаков", descCloudSpeed: "Скорость ленты и плавных карточек",
+        speeds: [["76s", "Очень медленно"], ["52s", "Медленно"], ["30s", "Бодро"], ["paused", "Пауза"]],
+        lblToneStyle: "🎵 Тембр звука", descToneStyle: "Стиль звуковых эффектов",
+        tones: [["sine", "Космический"], ["triangle", "Аркадный"], ["square", "Ретро 8-бит"]],
+        lblSound: "🔊 Звуковые эффекты", descSound: "Звуки нажатий и побед",
+        lblHaptic: "📳 Вибрация (Haptic)", descHaptic: "Отклик при нажатиях",
+        lblHardcore: "💀 Хардкор штраф", descHardcore: "-10 очков за ошибку",
+        lblAutoNext: "⏭️ Авто-следующая игра", descAutoNext: "Переход через 3 сек после финала",
+        lblAnimations: "✨ Анимации и дрейф", descAnimations: "Плавное движение карточек",
+        lblExpand: "📱 Полный экран", descExpand: "Разворачивать окно на максимум",
+        lblNick: "✏️ Никнейм игрока", descNick: "Имя в профиле", editBtn: "Изменить",
+        lblReset: "🗑️ Сброс статистики", descReset: "Обнулить очки и счетчики", resetBtn: "Сбросить",
+        defaultNick: "Игрок", noneYet: "Пока нет",
+        lblStatScore: "Всего очков", lblStatPlays: "Сыграно игр", lblStatFav: "Любимая игра", lblStatDiff: "Уровень",
+        badgesTitle: "🏅 Достижения", badgesCount: "{a} / {b} открыто",
+        badges: ["🌟 Первый старт", "🔥 10 игр", "⚡ 300 очков", "💎 1200 очков", "👑 25 игр", "💀 Мастер хардкора"],
+        hunterTip: "Бейте цели, не трогайте 💣 бомбы!",
+        simonRound: "Раунд", simonWatch: "Смотрите на подсветку...", simonRepeat: "Повторите последовательность!",
+        sniperGoal: "Цель", sniperStop: "🛑 СТОП", sniperTip: "Остановите точно на цели!",
+        crackTries: "Попыток", crackStart: "Угадайте число от 10 до 99", crackHigh: "⬆️ БОЛЬШЕ {n}", crackLow: "⬇️ МЕНЬШЕ {n}",
+        pairsFound: "Пары",
+        reflexWait: "ЖДИТЕ... Нажмите при зеленом!", reflexGo: "ЖМИТЕ СЕЙЧАС! ⚡",
+        stroopPrompt: "Выберите ЦВЕТ слова:",
+        plusPts: "+{n} Очков!", finishedText: "завершена", playAgain: "Сыграть снова", nextGame: "Следующая →", closeBtn: "Закрыть",
+        nickPrompt: "Введите новый никнейм:", nickSaved: "Никнейм сохранен!", statsCleared: "Статистика очищена!"
+      },
+      en: {
+        navGames: "Games", navSettings: "Settings", navProfile: "Profile",
+        gamesSub: "{n} games • {diff}",
+        top5Title: "👑 TOP-5 Games", top5Sub: "Top highscores", record: "Best",
+        mostPlayedTitle: "☁️ Most Played Games",
+        cloudLeft: "Drifting slowly left", cloudPaused: "Paused",
+        playsUnit: "plays", allGamesTitle: "🎮 All Games ({n})",
+        showingCount: "Showing {n}",
+        searchPh: "Search across 108 games...",
+        playBtn: "Play",
+        cats: ["All", "Space", "Memory", "Reflex", "Logic & Math", "Arcade", "Speed"],
+        catDesc: {
+          "Space": "Hit moving targets and dodge bombs.",
+          "Memory": "Watch glowing tiles and repeat the order.",
+          "Reflex": "Stop the timer right on the target mark.",
+          "Logic & Math": "Solve math fast and crack the code.",
+          "Arcade": "Match pairs and beat the color trap.",
+          "Speed": "Tap immediately when green lights up."
+        },
+        diffSectionTitle: "🎯 Game Difficulty", diffSectionSub: "3 levels",
+        easy: "🟢 Easy", easySub: "Calm • 1x score",
+        med: "🔵 Medium", medSub: "Balanced • 1.5x score",
+        hard: "🔴 Hard", hardSub: "Fast • 2.2x score",
+        advSettingsTitle: "⚙️ Advanced Settings", advSettingsSub: "Full control",
+        lblLang: "🌐 Language / Til", descLang: "App interface language (5 languages)",
+        lblTheme: "🎨 Dark Blue / Black Theme", descTheme: "Eye-friendly night palette",
+        themes: [["abyss", "Abyss Blue"], ["ocean", "Deep Ocean"], ["quantum", "Quantum Black"]],
+        lblCloudSpeed: "☁️ Cloud Drift Speed", descCloudSpeed: "Stream & card float speed",
+        speeds: [["76s", "Very slow"], ["52s", "Slow"], ["30s", "Brisk"], ["paused", "Paused"]],
+        lblToneStyle: "🎵 Sound Timbre", descToneStyle: "Sound effect waveform style",
+        tones: [["sine", "Cosmic soft"], ["triangle", "Classic arcade"], ["square", "Retro 8-bit"]],
+        lblSound: "🔊 Sound Effects", descSound: "Tap, combo and win sounds",
+        lblHaptic: "📳 Haptic Vibration", descHaptic: "Tactile feedback on taps",
+        lblHardcore: "💀 Hardcore Penalty", descHardcore: "-10 pts on mistake",
+        lblAutoNext: "⏭️ Auto-Next Game", descAutoNext: "Advance in 3s after finish",
+        lblAnimations: "✨ Animations & Drift", descAnimations: "Smooth card motion",
+        lblExpand: "📱 Fullscreen (Expand)", descExpand: "Maximize app viewport",
+        lblNick: "✏️ Player Nickname", descNick: "Display name in profile", editBtn: "Edit",
+        lblReset: "🗑️ Reset Stats", descReset: "Clear score and play counts", resetBtn: "Reset",
+        defaultNick: "Player", noneYet: "None yet",
+        lblStatScore: "Total Score", lblStatPlays: "Games Played", lblStatFav: "Favorite Game", lblStatDiff: "Difficulty",
+        badgesTitle: "🏅 Badges", badgesCount: "{a} / {b} unlocked",
+        badges: ["🌟 First Launch", "🔥 10 Games", "⚡ 300 Pts", "💎 1200 Pts", "👑 25 Games", "💀 Hard Master"],
+        hunterTip: "Hit targets, avoid 💣 bombs!",
+        simonRound: "Round", simonWatch: "Watch the lit tiles...", simonRepeat: "Repeat the sequence!",
+        sniperGoal: "Target", sniperStop: "🛑 STOP", sniperTip: "Stop right on target!",
+        crackTries: "Tries", crackStart: "Guess the number (10–99)", crackHigh: "⬆️ HIGHER than {n}", crackLow: "⬇️ LOWER than {n}",
+        pairsFound: "Pairs",
+        reflexWait: "WAIT... Tap when green!", reflexGo: "TAP NOW! ⚡",
+        stroopPrompt: "Pick the INK COLOR of the word:",
+        plusPts: "+{n} Pts!", finishedText: "finished", playAgain: "Play Again", nextGame: "Next Game →", closeBtn: "Close",
+        nickPrompt: "Enter new nickname:", nickSaved: "Nickname saved!", statsCleared: "Stats cleared!"
+      },
+      kk: {
+        navGames: "Ойындар", navSettings: "Баптаулар", navProfile: "Профиль",
+        gamesSub: "{n} ойын • {diff}",
+        top5Title: "👑 ТОП-5 ойын", top5Sub: "Үздік рекордтар", record: "Рекорд",
+        mostPlayedTitle: "☁️ Ең көп ойналған ойындар",
+        cloudLeft: "Солға баяу қалқып тұр", cloudPaused: "Тоқтатылған",
+        playsUnit: "ойын", allGamesTitle: "🎮 Барлық ойындар ({n})",
+        showingCount: "{n} ойын көрсетілген",
+        searchPh: "108 ойын ішінен іздеу...",
+        playBtn: "Ойнау",
+        cats: ["Барлығы", "Ғарыш", "Жад", "Рефлекс", "Логика & Math", "Аркада", "Жылдамдық"],
+        catDesc: {
+          "Ғарыш": "Нысаналарды дәл көздеп, бомбадан қашыңыз.",
+          "Жад": "Жанған ұяшықтарды есте сақтап қайталаңыз.",
+          "Рефлекс": "Секундомерді белгіленген межеде тоқтатыңыз.",
+          "Логика & Math": "Есеп шығарып, жасырын кодты табыңыз.",
+          "Аркада": "Жұптарды тауып, түс тұзағынан өтіңіз.",
+          "Жылдамдық": "Жасыл шам жанғанда лезде басыңыз."
+        },
+        diffSectionTitle: "🎯 Ойын деңгейі", diffSectionSub: "3 деңгей",
+        easy: "🟢 Оңай", easySub: "Баяу • 1x ұпай",
+        med: "🔵 Орташа", medSub: "Қалыпты • 1.5x ұпай",
+        hard: "🔴 Қиын", hardSub: "Жылдам • 2.2x ұпай",
+        advSettingsTitle: "⚙️ Кеңейтілген баптаулар", advSettingsSub: "Толық басқару",
+        lblLang: "🌐 Тіл / Language", descLang: "Қосымша тілі (5 тіл)",
+        lblTheme: "🎨 Қою көк / Қара палитра", descTheme: "Көзге жағымды түнгі реңк",
+        themes: [["abyss", "Қою Көк"], ["ocean", "Терең Мұхит"], ["quantum", "Кванттық Қара"]],
+        lblCloudSpeed: "☁️ Бұлттар қозғалыс жылдамдығы", descCloudSpeed: "Лента мен карталар қозғалысы",
+        speeds: [["76s", "Өте баяу"], ["52s", "Баяу"], ["30s", "Сәл жылдам"], ["paused", "Тоқтатылған"]],
+        lblToneStyle: "🎵 Дыбыс тембрі", descToneStyle: "Дыбыс эффектілерінің үлгісі",
+        tones: [["sine", "Ғарыштық жұмсақ"], ["triangle", "Классикалық аркада"], ["square", "Ретро 8-бит"]],
+        lblSound: "🔊 Дыбыс эффектілері", descSound: "Басу және жеңіс дыбыстары",
+        lblHaptic: "📳 Діріл (Haptic)", descHaptic: "Басқан кездегі діріл",
+        lblHardcore: "💀 Хардкор айыппұлы", descHardcore: "Қате басса -10 ұпай",
+        lblAutoNext: "⏭️ Келесі ойынға авто-өту", descAutoNext: "3 секундтан кейін келесі ойын",
+        lblAnimations: "✨ Анимациялар және қалқу", descAnimations: "Карталардың жұмсақ қозғалысы",
+        lblExpand: "📱 Толық экран", descExpand: "Терезені барынша ашу",
+        lblNick: "✏️ Ойыншы лақап аты", descNick: "Профильдегі атау", editBtn: "Өзгерту",
+        lblReset: "🗑️ Статистиканы тазалау", descReset: "Ұпай мен санақты нөлдеу", resetBtn: "Тазалау",
+        defaultNick: "Ойыншы", noneYet: "Әзірге жоқ",
+        lblStatScore: "Жалпы ұпай", lblStatPlays: "Ойналған ойындар", lblStatFav: "Сүйікті ойын", lblStatDiff: "Деңгей",
+        badgesTitle: "🏅 Жетістіктер", badgesCount: "{a} / {b} ашылды",
+        badges: ["🌟 Алғашқы қадам", "🔥 10 ойын", "⚡ 300 ұпай", "💎 1200 ұпай", "👑 25 ойын", "💀 Қиын шебер"],
+        hunterTip: "Нысананы атыңыз, 💣 бомбаға тимеңіз!",
+        simonRound: "Раунд", simonWatch: "Жанған ұяшықтарды қараңыз...", simonRepeat: "Реттілікті қайталаңыз!",
+        sniperGoal: "Меже", sniperStop: "🛑 ТОҚТАТУ", sniperTip: "Дәл межеде тоқтатыңыз!",
+        crackTries: "Мүмкіндік", crackStart: "10–99 аралығындағы санды табыңыз", crackHigh: "⬆️ {n}-ден ҮЛКЕН", crackLow: "⬇️ {n}-ден КІШІ",
+        pairsFound: "Жұптар",
+        reflexWait: "КҮТІҢІЗ... Жасыл жанғанда басыңыз!", reflexGo: "ҚАЗІР БАСЫҢЫЗ! ⚡",
+        stroopPrompt: "Сөздің ТҮСІН таңдаңыз:",
+        plusPts: "+{n} Ұпай!", finishedText: "аяқталды", playAgain: "Қайта ойнау", nextGame: "Келесі ойын →", closeBtn: "Жабу",
+        nickPrompt: "Жаңа лақап ат енгізіңіз:", nickSaved: "Лақап ат сақталды!", statsCleared: "Статистика тазартылды!"
+      },
+      es: {
+        navGames: "Juegos", navSettings: "Ajustes", navProfile: "Perfil",
+        gamesSub: "{n} juegos • {diff}",
+        top5Title: "👑 TOP-5 Juegos", top5Sub: "Mejores récords", record: "Récord",
+        mostPlayedTitle: "☁️ Juegos más jugados",
+        cloudLeft: "Flotando suavemente a la izquierda", cloudPaused: "Pausado",
+        playsUnit: "partidas", allGamesTitle: "🎮 Todos los juegos ({n})",
+        showingCount: "Mostrando {n}",
+        searchPh: "Buscar entre 108 juegos...",
+        playBtn: "Jugar",
+        cats: ["Todos", "Espacio", "Memoria", "Reflejos", "Lógica & Math", "Arcade", "Velocidad"],
+        catDesc: {
+          "Espacio": "Golpea objetivos móviles y evita bombas.",
+          "Memoria": "Observa las casillas y repite el orden.",
+          "Reflejos": "Detén el cronómetro justo en la marca.",
+          "Lógica & Math": "Resuelve rápido y descifra el código.",
+          "Arcade": "Encuentra parejas y supera la trampa.",
+          "Velocidad": "Toca al instante cuando se ponga verde."
+        },
+        diffSectionTitle: "🎯 Dificultad del juego", diffSectionSub: "3 niveles",
+        easy: "🟢 Fácil", easySub: "Suave • 1x pts",
+        med: "🔵 Medio", medSub: "Normal • 1.5x pts",
+        hard: "🔴 Difícil", hardSub: "Rápido • 2.2x pts",
+        advSettingsTitle: "⚙️ Ajustes avanzados", advSettingsSub: "Control total",
+        lblLang: "🌐 Idioma / Language", descLang: "Idioma de la interfaz (5 idiomas)",
+        lblTheme: "🎨 Tema Azul Oscuro / Negro", descTheme: "Paleta nocturna cómoda",
+        themes: [["abyss", "Azul Abismo"], ["ocean", "Océano Profundo"], ["quantum", "Negro Cuántico"]],
+        lblCloudSpeed: "☁️ Velocidad de nubes", descCloudSpeed: "Velocidad del flujo y tarjetas",
+        speeds: [["76s", "Muy lenta"], ["52s", "Lenta"], ["30s", "Ágil"], ["paused", "Pausada"]],
+        lblToneStyle: "🎵 Timbre de sonido", descToneStyle: "Estilo de efectos de sonido",
+        tones: [["sine", "Cósmico suave"], ["triangle", "Arcade clásico"], ["square", "Retro 8-bit"]],
+        lblSound: "🔊 Efectos de sonido", descSound: "Sonidos de toque y victoria",
+        lblHaptic: "📳 Vibración (Haptic)", descHaptic: "Respuesta táctil al pulsar",
+        lblHardcore: "💀 Penalización Hardcore", descHardcore: "-10 pts por error",
+        lblAutoNext: "⏭️ Siguiente juego auto", descAutoNext: "Avanzar en 3s al terminar",
+        lblAnimations: "✨ Animaciones y deriva", descAnimations: "Movimiento suave de tarjetas",
+        lblExpand: "📱 Pantalla completa", descExpand: "Maximizar ventana al abrir",
+        lblNick: "✏️ Apodo del jugador", descNick: "Nombre en el perfil", editBtn: "Editar",
+        lblReset: "🗑️ Reiniciar estadísticas", descReset: "Borrar puntos y partidas", resetBtn: "Borrar",
+        defaultNick: "Jugador", noneYet: "Aún nada",
+        lblStatScore: "Puntos totales", lblStatPlays: "Partidas jugadas", lblStatFav: "Juego favorito", lblStatDiff: "Dificultad",
+        badgesTitle: "🏅 Insignias", badgesCount: "{a} / {b} desbloqueadas",
+        badges: ["🌟 Primer vuelo", "🔥 10 partidas", "⚡ 300 pts", "💎 1200 pts", "👑 25 partidas", "💀 Maestro Difícil"],
+        hunterTip: "¡Golpea objetivos, evita las 💣 bombas!",
+        simonRound: "Ronda", simonWatch: "Observa las luces...", simonRepeat: "¡Repite la secuencia!",
+        sniperGoal: "Meta", sniperStop: "🛑 DETENER", sniperTip: "¡Detén justo en la meta!",
+        crackTries: "Intentos", crackStart: "Adivina el número (10–99)", crackHigh: "⬆️ MAYOR que {n}", crackLow: "⬇️ MENOR que {n}",
+        pairsFound: "Parejas",
+        reflexWait: "ESPERA... ¡Toca en verde!", reflexGo: "¡TOCA AHORA! ⚡",
+        stroopPrompt: "Elige el COLOR de la palabra:",
+        plusPts: "+{n} Pts!", finishedText: "terminado", playAgain: "Jugar de nuevo", nextGame: "Siguiente →", closeBtn: "Cerrar",
+        nickPrompt: "Escribe tu nuevo apodo:", nickSaved: "¡Apodo guardado!", statsCleared: "¡Estadísticas borradas!"
+      }
+    };
 
     const PREFIXES = [
       "Kvant", "Zulmat", "Sokin", "Tezkor", "Nurlangan", "Bo'ron", "Yashirin", "Oqim",
       "Kristal", "Orbita", "Vektor", "Soya", "Plazma", "Tizim", "Ko'lanka", "Shiddat",
       "Chuqur", "Aql"
     ];
-
     const SUFFIXES = [
       "Ovchi", "Matrix", "Snayper", "Kriptokod", "Juftlik", "Reaksiya", "Tahlil", "Tezlik",
       "Uchqun", "Labirint", "Nazorat", "Aura", "Puls", "Tuzoq", "Tugun", "Qalqon",
       "Kometa", "Ritmi"
     ];
 
+    const BASE_CATS = ["Kosmos", "Xotira", "Refleks", "Aql & Math", "Arkada", "Tezlik"];
+    const CAT_ICONS = {
+      "Kosmos": "🛸", "Xotira": "💠", "Refleks": "🎯",
+      "Aql & Math": "🔐", "Arkada": "🃏", "Tezlik": "⚡"
+    };
+
     function generate108Games() {
       const list = [];
+      const subModes = ["hunter", "simon", "sniper", "crack", "pairs", "reflex", "math", "stroop"];
       for (let i = 1; i <= 108; i++) {
-        const st = STREAMS[(i - 1) % STREAMS.length];
+        const catKey = BASE_CATS[(i - 1) % BASE_CATS.length];
         const p = PREFIXES[(i * 3) % PREFIXES.length];
         const s = SUFFIXES[(i * 5) % SUFFIXES.length];
-        const title = `${p} ${s} #${i}`;
-        const subModes = ["hunter", "simon", "sniper", "crack", "pairs", "reflex", "math", "stroop"];
         const mode = i <= 8 ? subModes[i - 1] : subModes[(i * 7) % subModes.length];
-        list.push({
-          id: i,
-          title,
-          cat: st.key,
-          icon: st.icon,
-          mode
-        });
+        list.push({ id: i, title: `${p} ${s}`, catKey, icon: CAT_ICONS[catKey], mode });
       }
       return list;
     }
@@ -1004,6 +1349,7 @@
     const GAMES = generate108Games();
 
     const defaultState = {
+      lang: "uz",
       difficulty: "medium",
       theme: "abyss",
       cloudSpeed: "52s",
@@ -1031,15 +1377,24 @@
     }
 
     let state = loadState();
+    let activeCatIdx = 0;
     let searchQuery = "";
     let currentGame = null;
     let activeTimers = [];
 
+    function t(key, vars = {}) {
+      const pack = I18N[state.lang] || I18N.uz;
+      let str = pack[key] !== undefined ? pack[key] : (I18N.uz[key] || "");
+      if (typeof str === "string") {
+        for (const [k, v] of Object.entries(vars)) {
+          str = str.replaceAll(`{${k}}`, v);
+        }
+      }
+      return str;
+    }
+
     function clearAllTimers() {
-      activeTimers.forEach((id) => {
-        clearInterval(id);
-        clearTimeout(id);
-      });
+      activeTimers.forEach((id) => { clearInterval(id); clearTimeout(id); });
       activeTimers = [];
     }
 
@@ -1087,27 +1442,97 @@
     }
 
     function getDiffMeta() {
-      if (state.difficulty === "easy") return { label: "Oson", pill: "🟢 Oson", mult: 1, time: 16, speedMs: 1150 };
-      if (state.difficulty === "hard") return { label: "Qiyin", pill: "🔴 Qiyin", mult: 2.2, time: 10, speedMs: 620 };
-      return { label: "O'rta", pill: "🔵 O'rta", mult: 1.5, time: 13, speedMs: 860 };
+      const pack = I18N[state.lang] || I18N.uz;
+      if (state.difficulty === "easy") return { label: pack.easy, pill: pack.easy, mult: 1, time: 16, speedMs: 1150 };
+      if (state.difficulty === "hard") return { label: pack.hard, pill: pack.hard, mult: 2.2, time: 10, speedMs: 620 };
+      return { label: pack.med, pill: pack.med, mult: 1.5, time: 13, speedMs: 860 };
+    }
+
+    function applyStaticTexts() {
+      document.documentElement.lang = state.lang;
+      document.getElementById("navGames").textContent = t("navGames");
+      document.getElementById("navSettings").textContent = t("navSettings");
+      document.getElementById("navProfile").textContent = t("navProfile");
+
+      document.getElementById("top5Title").textContent = t("top5Title");
+      document.getElementById("top5Sub").textContent = t("top5Sub");
+      document.getElementById("mostPlayedTitle").textContent = t("mostPlayedTitle");
+      document.getElementById("allGamesTitle").textContent = t("allGamesTitle", { n: GAMES.length });
+      document.getElementById("searchInput").placeholder = t("searchPh");
+
+      document.getElementById("diffSectionTitle").textContent = t("diffSectionTitle");
+      document.getElementById("diffSectionSub").textContent = t("diffSectionSub");
+      document.getElementById("diffEasyBtn").innerHTML = `${t("easy")}<span>${t("easySub")}</span>`;
+      document.getElementById("diffMedBtn").innerHTML = `${t("med")}<span>${t("medSub")}</span>`;
+      document.getElementById("diffHardBtn").innerHTML = `${t("hard")}<span>${t("hardSub")}</span>`;
+
+      document.getElementById("advSettingsTitle").textContent = t("advSettingsTitle");
+      document.getElementById("advSettingsSub").textContent = t("advSettingsSub");
+      document.getElementById("lblLang").textContent = t("lblLang");
+      document.getElementById("descLang").textContent = t("descLang");
+      document.getElementById("lblTheme").textContent = t("lblTheme");
+      document.getElementById("descTheme").textContent = t("descTheme");
+      document.getElementById("lblCloudSpeed").textContent = t("lblCloudSpeed");
+      document.getElementById("descCloudSpeed").textContent = t("descCloudSpeed");
+      document.getElementById("lblToneStyle").textContent = t("lblToneStyle");
+      document.getElementById("descToneStyle").textContent = t("descToneStyle");
+      document.getElementById("lblSound").textContent = t("lblSound");
+      document.getElementById("descSound").textContent = t("descSound");
+      document.getElementById("lblHaptic").textContent = t("lblHaptic");
+      document.getElementById("descHaptic").textContent = t("descHaptic");
+      document.getElementById("lblHardcore").textContent = t("lblHardcore");
+      document.getElementById("descHardcore").textContent = t("descHardcore");
+      document.getElementById("lblAutoNext").textContent = t("lblAutoNext");
+      document.getElementById("descAutoNext").textContent = t("descAutoNext");
+      document.getElementById("lblAnimations").textContent = t("lblAnimations");
+      document.getElementById("descAnimations").textContent = t("descAnimations");
+      document.getElementById("lblExpand").textContent = t("lblExpand");
+      document.getElementById("descExpand").textContent = t("descExpand");
+      document.getElementById("lblNick").textContent = t("lblNick");
+      document.getElementById("descNick").textContent = t("descNick");
+      document.getElementById("btnEditNick").textContent = t("editBtn");
+      document.getElementById("lblReset").textContent = t("lblReset");
+      document.getElementById("descReset").textContent = t("descReset");
+      document.getElementById("btnResetStats").textContent = t("resetBtn");
+
+      const fillSelect = (id, pairs, val) => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = pairs.map(([v, lbl]) => `<option value="${v}">${lbl}</option>`).join("");
+        sel.value = val;
+      };
+      fillSelect("optTheme", t("themes"), state.theme);
+      fillSelect("optCloudSpeed", t("speeds"), state.cloudSpeed);
+      fillSelect("optToneStyle", t("tones"), state.toneStyle);
+      document.getElementById("optLang").value = state.lang;
+
+      document.getElementById("lblStatScore").textContent = t("lblStatScore");
+      document.getElementById("lblStatPlays").textContent = t("lblStatPlays");
+      document.getElementById("lblStatFav").textContent = t("lblStatFav");
+      document.getElementById("lblStatDiff").textContent = t("lblStatDiff");
+      document.getElementById("badgesTitle").textContent = t("badgesTitle");
     }
 
     function applyVisualSettings() {
       document.body.classList.remove("theme-ocean", "theme-quantum");
       if (state.theme === "ocean") document.body.classList.add("theme-ocean");
       if (state.theme === "quantum") document.body.classList.add("theme-quantum");
-
       document.body.classList.toggle("reduce-motion", !state.animations);
 
-      const tracks = document.querySelectorAll(".cloud-track");
+      const track = document.getElementById("cloudTrack");
       const statusLabel = document.getElementById("cloudStatusLabel");
+      const cards = document.querySelectorAll(".game-card");
+
       if (state.cloudSpeed === "paused") {
-        tracks.forEach((t) => t.classList.add("paused"));
-        statusLabel.textContent = "To'xtatilgan";
+        track.classList.add("paused");
+        cards.forEach((c) => c.classList.add("paused-float"));
+        statusLabel.textContent = t("cloudPaused");
       } else {
-        tracks.forEach((t) => t.classList.remove("paused"));
+        track.classList.remove("paused");
+        cards.forEach((c) => c.classList.remove("paused-float"));
         document.documentElement.style.setProperty("--cloud-speed", state.cloudSpeed);
-        statusLabel.textContent = "Chapga sekin suzmoqda";
+        const floatDur = state.cloudSpeed === "76s" ? "7.5s" : state.cloudSpeed === "30s" ? "3.8s" : "5.5s";
+        document.documentElement.style.setProperty("--float-speed", floatDur);
+        statusLabel.textContent = t("cloudLeft");
       }
 
       if (state.expand && tg && typeof tg.expand === "function") {
@@ -1117,7 +1542,12 @@
       const d = getDiffMeta();
       document.getElementById("topDiffPill").textContent = d.pill;
       document.getElementById("topScorePill").textContent = `🏆 ${state.totalScore}`;
-      document.getElementById("gamesCountLabel").textContent = `${GAMES.length} ta o'yin • ${d.label}`;
+      document.getElementById("gamesCountLabel").textContent = t("gamesSub", { n: GAMES.length, diff: d.label });
+    }
+
+    function getLocalizedCatName(idx) {
+      const cats = t("cats");
+      return cats[idx] || cats[0];
     }
 
     function renderTop5() {
@@ -1137,70 +1567,80 @@
           <span class="rank-badge">#${idx + 1}</span>
           <div style="font-size:23px; margin-top:5px;">${g.icon}</div>
           <div class="top5-name">${g.title}</div>
-          <div class="top5-meta">Rekord: ${state.scoresByGame[g.id] || 0}</div>
+          <div class="top5-meta">${t("record")}: ${state.scoresByGame[g.id] || 0}</div>
         </div>
       `).join("");
-    }
-
-    function cloudCardHTML(g) {
-      const plays = state.playsByGame[g.id] || 0;
-      const best = state.scoresByGame[g.id] || 0;
-      return `
-        <div class="cloud-item" onclick="openGame(${g.id})">
-          <div class="cloud-icon">${g.icon}</div>
-          <div>
-            <div class="cloud-title">${g.title}</div>
-            <div class="cloud-plays">☁️ ${plays} o'yin • 🏅 ${best}</div>
-          </div>
-        </div>
-      `;
     }
 
     function renderMostPlayedCloud() {
       const track = document.getElementById("cloudTrack");
       const sorted = [...GAMES].sort((a, b) => (state.playsByGame[b.id] || 0) - (state.playsByGame[a.id] || 0)).slice(0, 14);
-      const html = sorted.map(cloudCardHTML).join("");
-      track.innerHTML = html + html;
-    }
-
-    function renderAll108Clouds() {
-      const container = document.getElementById("allCloudsContainer");
-      const q = searchQuery.trim().toLowerCase();
-
-      if (q) {
-        const matched = GAMES.filter((g) => g.title.toLowerCase().includes(q) || g.cat.toLowerCase().includes(q));
-        document.getElementById("filteredCountLabel").textContent = `${matched.length} ta topildi`;
-        if (!matched.length) {
-          container.innerHTML = `<p style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:14px;">Hech nima topilmadi</p>`;
-          return;
-        }
-        const rowHtml = matched.map(cloudCardHTML).join("");
-        container.innerHTML = `
-          <div class="stream-group">
-            <div class="stream-label"><span>🔍 Qidiruv natijalari</span><span>${matched.length} ta</span></div>
-            <div class="cloud-rail-wrap">
-              <div class="cloud-track ${state.cloudSpeed === "paused" ? "paused" : ""}">${rowHtml}${rowHtml}</div>
+      const html = sorted.map((g) => {
+        const plays = state.playsByGame[g.id] || 0;
+        const best = state.scoresByGame[g.id] || 0;
+        return `
+          <div class="cloud-item" onclick="openGame(${g.id})">
+            <div class="cloud-icon">${g.icon}</div>
+            <div>
+              <div class="cloud-title">${g.title}</div>
+              <div class="cloud-plays">☁️ ${plays} ${t("playsUnit")} • 🏅 ${best}</div>
             </div>
           </div>
         `;
-        return;
-      }
+      }).join("");
+      track.innerHTML = html + html;
+    }
 
-      document.getElementById("filteredCountLabel").textContent = `108 ta o'yin • 6 ta bulut oqimi`;
-      container.innerHTML = STREAMS.map((st, idx) => {
-        const items = GAMES.filter((g) => g.cat === st.key);
-        const rowHtml = items.map(cloudCardHTML).join("");
-        const durOffset = 46 + idx * 7;
+    function renderCategories() {
+      const cats = t("cats");
+      const wrap = document.getElementById("catChips");
+      wrap.innerHTML = cats.map((c, idx) => `
+        <button class="chip ${activeCatIdx === idx ? "active" : ""}" onclick="selectCategory(${idx})">${c}</button>
+      `).join("");
+    }
+
+    function selectCategory(idx) {
+      activeCatIdx = idx;
+      triggerHaptic("light");
+      renderCategories();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("gamesGrid");
+      const q = searchQuery.trim().toLowerCase();
+      const cats = t("cats");
+      const selectedCatName = cats[activeCatIdx] || cats[0];
+      const catDescs = t("catDesc");
+
+      const filtered = GAMES.filter((g, idx) => {
+        const locCat = cats[1 + (idx % (cats.length - 1))];
+        const matchCat = activeCatIdx === 0 || locCat === selectedCatName;
+        const desc = catDescs[locCat] || "";
+        const matchQuery = !q || g.title.toLowerCase().includes(q) || locCat.toLowerCase().includes(q) || desc.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById("filteredCountLabel").textContent = t("showingCount", { n: filtered.length });
+
+      grid.innerHTML = filtered.map((g, idx) => {
+        const best = state.scoresByGame[g.id] || 0;
+        const locCat = cats[1 + (idx % (cats.length - 1))];
+        const desc = catDescs[locCat] || "";
         return `
-          <div class="stream-group">
-            <div class="stream-label">
-              <span>${st.label}</span>
-              <span>${items.length} ta o'yin</span>
-            </div>
-            <div class="cloud-rail-wrap">
-              <div class="cloud-track ${state.cloudSpeed === "paused" ? "paused" : ""}" style="animation-duration:${state.cloudSpeed === "paused" ? "52s" : durOffset + "s"}">
-                ${rowHtml}${rowHtml}
+          <div class="game-card ${state.cloudSpeed === "paused" ? "paused-float" : ""}" onclick="openGame(${g.id})">
+            <div>
+              <div class="game-card-top">
+                <span class="game-num">#${g.id}</span>
+                <span class="game-cat-tag">${locCat}</span>
               </div>
+              <div style="font-size:20px; margin:6px 0 4px;">${g.icon}</div>
+              <div class="game-title">${g.title}</div>
+              <div class="game-desc">${desc}</div>
+            </div>
+            <div class="game-footer">
+              <span>🏅 ${best}</span>
+              <span class="play-mini-btn">${t("playBtn")}</span>
             </div>
           </div>
         `;
@@ -1209,6 +1649,7 @@
 
     function renderSettings() {
       document.querySelectorAll(".diff-btn").forEach((b) => b.classList.toggle("active", b.dataset.diff === state.difficulty));
+      document.getElementById("optLang").value = state.lang;
       document.getElementById("optTheme").value = state.theme;
       document.getElementById("optCloudSpeed").value = state.cloudSpeed;
       document.getElementById("optToneStyle").value = state.toneStyle;
@@ -1222,15 +1663,15 @@
 
     function renderProfile() {
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-      const baseName = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : "Abyss O'yinchi";
-      const fullName = state.customNick || baseName || "Abyss O'yinchi";
+      const baseName = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") : t("defaultNick");
+      const fullName = state.customNick || baseName || t("defaultNick");
       const username = tgUser && tgUser.username ? `@${tgUser.username}` : "@abyss_player";
 
       const level = Math.floor(state.totalScore / 250) + 1;
       const xpIn = state.totalScore % 250;
       const pct = Math.min(100, Math.round((xpIn / 250) * 100));
 
-      let favTitle = "Hali yo'q";
+      let favTitle = t("noneYet");
       let maxP = 0;
       for (const g of GAMES) {
         const p = state.playsByGame[g.id] || 0;
@@ -1249,24 +1690,27 @@
       document.getElementById("statFavGame").textContent = favTitle;
       document.getElementById("statDiff").textContent = getDiffMeta().label;
 
-      const badges = [
-        { name: "🌟 Ilk parvoz", ok: state.totalPlays >= 1 },
-        { name: "🔥 10 o'yin", ok: state.totalPlays >= 10 },
-        { name: "⚡ 300 ball", ok: state.totalScore >= 300 },
-        { name: "💎 1200 ball", ok: state.totalScore >= 1200 },
-        { name: "👑 25 o'yin", ok: state.totalPlays >= 25 },
-        { name: "💀 Qiyin usta", ok: state.difficulty === "hard" && state.totalScore >= 400 }
+      const bNames = t("badges");
+      const conds = [
+        state.totalPlays >= 1,
+        state.totalPlays >= 10,
+        state.totalScore >= 300,
+        state.totalScore >= 1200,
+        state.totalPlays >= 25,
+        state.difficulty === "hard" && state.totalScore >= 400
       ];
-      const count = badges.filter((b) => b.ok).length;
-      document.getElementById("badgesCount").textContent = `${count} / ${badges.length} ochilgan`;
-      document.getElementById("badgesWrap").innerHTML = badges.map((b) => `<div class="badge-chip ${b.ok ? "" : "locked"}">${b.name}</div>`).join("");
+      const count = conds.filter(Boolean).length;
+      document.getElementById("badgesCount").textContent = t("badgesCount", { a: count, b: bNames.length });
+      document.getElementById("badgesWrap").innerHTML = bNames.map((name, i) => `<div class="badge-chip ${conds[i] ? "" : "locked"}">${name}</div>`).join("");
     }
 
     function refreshAll() {
+      applyStaticTexts();
       applyVisualSettings();
       renderTop5();
       renderMostPlayedCloud();
-      renderAll108Clouds();
+      renderCategories();
+      renderCatalog();
       renderSettings();
       renderProfile();
     }
@@ -1280,8 +1724,10 @@
       playTone(620, 0.07);
 
       const d = getDiffMeta();
-      document.getElementById("modalGameTitle").textContent = `${game.icon} ${game.title}`;
-      document.getElementById("modalGameSub").textContent = `Daraja: ${d.label} (${d.mult}x) • ${game.cat}`;
+      const cats = t("cats");
+      const locCat = cats[1 + ((game.id - 1) % (cats.length - 1))];
+      document.getElementById("modalGameTitle").textContent = `${game.icon} #${game.id} ${game.title}`;
+      document.getElementById("modalGameSub").textContent = `${d.label} (${d.mult}x) • ${locCat}`;
       document.getElementById("gameModal").classList.add("open");
 
       startGameSession(game);
@@ -1312,7 +1758,6 @@
         triggerHaptic("error");
       }
 
-      // 1. KOSMIK OVCHI (Meteorit urish + Bombadan qochish)
       if (game.mode === "hunter") {
         let timeLeft = d.time;
         let lives = 3;
@@ -1323,7 +1768,7 @@
           const top = 10 + Math.floor(Math.random() * 62);
           arena.innerHTML = `
             <div class="arena-hud">
-              <span>⏱️ ${timeLeft}s</span>
+              <span id="hudTime">⏱️ ${timeLeft}s</span>
               <span>❤️ ${"●".repeat(lives)}</span>
               <span>🔥 x${combo} • ${scorePts}</span>
             </div>
@@ -1332,7 +1777,7 @@
                 ${isBomb ? "💣" : game.icon}
               </div>
             </div>
-            <div style="font-size:11.5px; color:var(--text-muted);">Yulduzni uring, 💣 bombaga tegmang!</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">${t("hunterTip")}</div>
           `;
           const el = document.getElementById("targetObj");
           if (el) {
@@ -1356,13 +1801,14 @@
         const moveT = setInterval(renderField, d.speedMs);
         const secT = setInterval(() => {
           timeLeft -= 1;
+          const tEl = document.getElementById("hudTime");
+          if (tEl) tEl.textContent = `⏱️ ${timeLeft}s`;
           if (timeLeft <= 0) finishGame(game, scorePts);
         }, 1000);
         activeTimers.push(moveT, secT);
         return;
       }
 
-      // 2. SIMON XOTIRA MATRIX
       if (game.mode === "simon") {
         let seq = [];
         let userStep = 0;
@@ -1371,13 +1817,13 @@
         function buildGrid() {
           arena.innerHTML = `
             <div class="arena-hud">
-              <span>🧠 Raund: ${seq.length + 1}</span>
+              <span>🧠 ${t("simonRound")}: ${seq.length}</span>
               <span>🏆 ${scorePts}</span>
             </div>
             <div class="simon-grid" id="simonGrid">
               ${Array.from({ length: 9 }, (_, i) => `<button class="simon-pad" data-idx="${i}">✦</button>`).join("")}
             </div>
-            <div id="simonHint" style="font-size:12px; color:#7dd3fc;">Yongan kataklarni kuzating...</div>
+            <div id="simonHint" style="font-size:12px; color:#7dd3fc;">${t("simonWatch")}</div>
           `;
           document.querySelectorAll(".simon-pad").forEach((btn) => {
             btn.onclick = () => {
@@ -1392,8 +1838,8 @@
                 if (userStep === seq.length) {
                   scorePts += Math.round(35 * seq.length * d.mult);
                   locked = true;
-                  const t = setTimeout(nextRound, 550);
-                  activeTimers.push(t);
+                  const timerId = setTimeout(nextRound, 550);
+                  activeTimers.push(timerId);
                 }
               } else {
                 penalize();
@@ -1420,7 +1866,7 @@
                 setTimeout(() => {
                   locked = false;
                   const hint = document.getElementById("simonHint");
-                  if (hint) hint.textContent = "Endi xuddi shu tartibda bosing!";
+                  if (hint) hint.textContent = t("simonRepeat");
                 }, 360);
               }
             }, 480 * (stepIdx + 1));
@@ -1432,7 +1878,6 @@
         return;
       }
 
-      // 3. VAQT SNAYPERI (Chrono Stop)
       if (game.mode === "sniper") {
         const targetSec = state.difficulty === "easy" ? 2.5 : state.difficulty === "medium" ? 3.0 : 3.33;
         let elapsed = 0;
@@ -1440,12 +1885,12 @@
 
         arena.innerHTML = `
           <div class="arena-hud">
-            <span>🎯 Maqsad: ${targetSec.toFixed(2)}s</span>
-            <span>Snayper</span>
+            <span>🎯 ${t("sniperGoal")}: ${targetSec.toFixed(2)}s</span>
+            <span>${game.title}</span>
           </div>
           <div id="chronoVal" style="font-size:38px; font-weight:900; color:#38bdf8;">0.00s</div>
-          <button class="btn-primary" id="stopChronoBtn" style="padding:13px 28px; font-size:15px;">🛑 TO'XTATISH</button>
-          <div style="font-size:11.5px; color:var(--text-muted);">Aynan ${targetSec.toFixed(2)} soniyada to'xtating!</div>
+          <button class="btn-primary" id="stopChronoBtn" style="padding:13px 28px; font-size:15px;">${t("sniperStop")}</button>
+          <div style="font-size:11.5px; color:var(--text-muted);">${t("sniperTip")}</div>
         `;
 
         const tick = setInterval(() => {
@@ -1465,11 +1910,10 @@
         return;
       }
 
-      // 4. KRIPTOKOD BUZISH
       if (game.mode === "crack") {
         const secret = Math.floor(10 + Math.random() * 89);
         let tries = 5;
-        let hint = "10 dan 99 gacha maxfiy sonni toping";
+        let hint = t("crackStart");
 
         function renderCrack() {
           const opts = new Set([secret]);
@@ -1481,8 +1925,8 @@
           const arr = [...opts].sort(() => Math.random() - 0.5);
           arena.innerHTML = `
             <div class="arena-hud">
-              <span>🔐 Urinish: ${tries}</span>
-              <span>Kod buzish</span>
+              <span>🔐 ${t("crackTries")}: ${tries}</span>
+              <span>${game.title}</span>
             </div>
             <div style="font-size:14px; font-weight:700; color:#bae6fd;">${hint}</div>
             <div class="choice-grid">
@@ -1499,7 +1943,7 @@
           tries -= 1;
           penalize();
           if (tries <= 0) return finishGame(game, 15);
-          hint = num < secret ? `⬆️ ${num} dan KATTA` : `⬇️ ${num} dan KICHIK`;
+          hint = num < secret ? t("crackHigh", { n: num }) : t("crackLow", { n: num });
           renderCrack();
         };
 
@@ -1507,7 +1951,6 @@
         return;
       }
 
-      // 5. JUFTLIKNI TOP (Memory Cards)
       if (game.mode === "pairs") {
         const icons = ["🚀", "🌟", "🛸", "💎", "🪐", "⚡"];
         const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
@@ -1517,7 +1960,7 @@
         function renderPairs() {
           arena.innerHTML = `
             <div class="arena-hud">
-              <span>🃏 Juftliklar: ${matched.size / 2} / 6</span>
+              <span>🃏 ${t("pairsFound")}: ${matched.size / 2} / 6</span>
               <span>🏆 ${scorePts}</span>
             </div>
             <div class="pairs-grid">
@@ -1545,11 +1988,8 @@
               renderPairs();
               if (matched.size === deck.length) finishGame(game, scorePts);
             } else {
-              const t = setTimeout(() => {
-                opened = [];
-                renderPairs();
-              }, 520);
-              activeTimers.push(t);
+              const timerId = setTimeout(() => { opened = []; renderPairs(); }, 520);
+              activeTimers.push(timerId);
             }
           }
         };
@@ -1558,30 +1998,29 @@
         return;
       }
 
-      // 6. CHAQLOQ REFLEKS
       if (game.mode === "reflex") {
         let ready = false;
         let goTime = 0;
 
         arena.innerHTML = `
-          <div class="arena-hud"><span>⚡ Refleks testi</span><span>Tezlik</span></div>
+          <div class="arena-hud"><span>⚡ ${game.title}</span><span>${d.label}</span></div>
           <div class="reflex-pad" id="refPad" style="background:rgba(239,68,68,0.24); color:#fca5a5;">
-            KUTING... Yashil bo'lganda bosing!
+            ${t("reflexWait")}
           </div>
         `;
 
         const waitMs = 1200 + Math.floor(Math.random() * 2200);
-        const t = setTimeout(() => {
+        const timerId = setTimeout(() => {
           ready = true;
           goTime = performance.now();
           const pad = document.getElementById("refPad");
           if (pad) {
             pad.style.background = "rgba(16,185,129,0.34)";
             pad.style.color = "#6ee7b7";
-            pad.textContent = "HOZIR BOSING! ⚡";
+            pad.textContent = t("reflexGo");
           }
         }, waitMs);
-        activeTimers.push(t);
+        activeTimers.push(timerId);
 
         document.getElementById("refPad").onclick = () => {
           if (!ready) {
@@ -1595,24 +2034,23 @@
         return;
       }
 
-      // 7 & 8. TEZKOR MATH / STROOP RANG TUZOG'I
       let timeLeft = d.time;
       let ans = "";
 
       function nextQuestion() {
         if (game.mode === "stroop") {
           const colors = [
-            { name: "KO'K", hex: "#60a5fa" },
-            { name: "QIZIL", hex: "#f87171" },
-            { name: "YASHIL", hex: "#34d399" },
-            { name: "SARIQ", hex: "#fbbf24" }
+            { name: "BLUE", hex: "#60a5fa" },
+            { name: "RED", hex: "#f87171" },
+            { name: "GREEN", hex: "#34d399" },
+            { name: "GOLD", hex: "#fbbf24" }
           ];
           const word = colors[Math.floor(Math.random() * colors.length)];
           const ink = colors[Math.floor(Math.random() * colors.length)];
           ans = ink.name;
           arena.innerHTML = `
-            <div class="arena-hud"><span>⏱️ ${timeLeft}s</span><span>🔥 x${combo} • ${scorePts}</span></div>
-            <div style="font-size:12px; color:var(--text-muted);">So'zning RANGINI tanlang:</div>
+            <div class="arena-hud"><span id="hudTime">⏱️ ${timeLeft}s</span><span>🔥 x${combo} • ${scorePts}</span></div>
+            <div style="font-size:12px; color:var(--text-muted);">${t("stroopPrompt")}</div>
             <div style="font-size:30px; font-weight:900; color:${ink.hex};">${word.name}</div>
             <div class="choice-grid">
               ${colors.map((c) => `<button class="choice-btn" onclick="checkQuiz('${c.name}')">${c.name}</button>`).join("")}
@@ -1625,7 +2063,7 @@
           ans = String(res);
           const opts = new Set([res, res + 2, Math.max(1, res - 3), res + 5]);
           arena.innerHTML = `
-            <div class="arena-hud"><span>⏱️ ${timeLeft}s</span><span>🔥 x${combo} • ${scorePts}</span></div>
+            <div class="arena-hud"><span id="hudTime">⏱️ ${timeLeft}s</span><span>🔥 x${combo} • ${scorePts}</span></div>
             <div style="font-size:30px; font-weight:900; color:#e0f2fe;">${a} + ${b} = ?</div>
             <div class="choice-grid">
               ${[...opts].sort(() => Math.random() - 0.5).map((v) => `<button class="choice-btn" onclick="checkQuiz('${v}')">${v}</button>`).join("")}
@@ -1650,6 +2088,8 @@
       nextQuestion();
       const qTimer = setInterval(() => {
         timeLeft -= 1;
+        const tEl = document.getElementById("hudTime");
+        if (tEl) tEl.textContent = `⏱️ ${timeLeft}s`;
         if (timeLeft <= 0) finishGame(game, Math.max(15, scorePts));
       }, 1000);
       activeTimers.push(qTimer);
@@ -1666,35 +2106,32 @@
 
       playTone(880, 0.14);
       triggerHaptic("success");
-      showToast(`+${finalScore} ball!`);
+      showToast(t("plusPts", { n: finalScore }));
 
       const nextId = game.id < GAMES.length ? game.id + 1 : 1;
       const arena = document.getElementById("gameArena");
       arena.innerHTML = `
         <div style="font-size:34px;">🏆</div>
-        <div style="font-size:20px; font-weight:900; color:#bae6fd;">+${finalScore} Ball!</div>
-        <p style="font-size:12px; color:var(--text-muted);">${game.title} yakunlandi</p>
+        <div style="font-size:20px; font-weight:900; color:#bae6fd;">${t("plusPts", { n: finalScore })}</div>
+        <p style="font-size:12px; color:var(--text-muted);">#${game.id} ${game.title} ${t("finishedText")}</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-          <button class="btn-primary" onclick="startGameSession(currentGame)">Yana o'ynash</button>
-          <button class="choice-btn" onclick="openGame(${nextId})">Keyingi o'yin →</button>
-          <button class="choice-btn" onclick="closeGameModal()">Yopish</button>
+          <button class="btn-primary" onclick="startGameSession(currentGame)">${t("playAgain")}</button>
+          <button class="choice-btn" onclick="openGame(${nextId})">${t("nextGame")}</button>
+          <button class="choice-btn" onclick="closeGameModal()">${t("closeBtn")}</button>
         </div>
       `;
 
       renderTop5();
-      renderAll108Clouds();
+      renderCatalog();
       renderProfile();
       document.getElementById("topScorePill").textContent = `🏆 ${state.totalScore}`;
 
       if (state.autoNext) {
-        const t = setTimeout(() => {
-          if (currentGame) openGame(nextId);
-        }, 3000);
-        activeTimers.push(t);
+        const timerId = setTimeout(() => { if (currentGame) openGame(nextId); }, 3000);
+        activeTimers.push(timerId);
       }
     }
 
-    // Navigatsiya va Nastroyka hodisalari
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
@@ -1707,7 +2144,7 @@
 
     document.getElementById("searchInput").addEventListener("input", (e) => {
       searchQuery = e.target.value;
-      renderAll108Clouds();
+      renderCatalog();
     });
 
     document.querySelectorAll(".diff-btn").forEach((btn) => {
@@ -1717,12 +2154,19 @@
         triggerHaptic("medium");
         playTone(620, 0.07);
         refreshAll();
-        showToast(`Daraja: ${getDiffMeta().label}`);
+        showToast(getDiffMeta().label);
       });
     });
 
+    document.getElementById("optLang").addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      activeCatIdx = 0;
+      saveState();
+      refreshAll();
+    });
+
     document.getElementById("optTheme").addEventListener("change", (e) => { state.theme = e.target.value; saveState(); applyVisualSettings(); });
-    document.getElementById("optCloudSpeed").addEventListener("change", (e) => { state.cloudSpeed = e.target.value; saveState(); refreshAll(); });
+    document.getElementById("optCloudSpeed").addEventListener("change", (e) => { state.cloudSpeed = e.target.value; saveState(); applyVisualSettings(); });
     document.getElementById("optToneStyle").addEventListener("change", (e) => { state.toneStyle = e.target.value; saveState(); playTone(660, 0.09); });
     document.getElementById("optSound").addEventListener("change", (e) => { state.sound = e.target.checked; saveState(); if (state.sound) playTone(700, 0.08); });
     document.getElementById("optHaptic").addEventListener("change", (e) => { state.haptic = e.target.checked; saveState(); triggerHaptic("light"); });
@@ -1732,12 +2176,12 @@
     document.getElementById("optExpand").addEventListener("change", (e) => { state.expand = e.target.checked; saveState(); applyVisualSettings(); });
 
     document.getElementById("btnEditNick").addEventListener("click", () => {
-      const val = prompt("Yangi o'yinchi taxallusingizni kiriting:", state.customNick || "");
+      const val = prompt(t("nickPrompt"), state.customNick || "");
       if (val !== null) {
         state.customNick = val.trim();
         saveState();
         renderProfile();
-        showToast("Taxallus saqlandi!");
+        showToast(t("nickSaved"));
       }
     });
 
@@ -1749,7 +2193,7 @@
       saveState();
       triggerHaptic("warning");
       refreshAll();
-      showToast("Statistika tozalandi!");
+      showToast(t("statsCleared"));
     });
 
     document.getElementById("closeModalBtn").addEventListener("click", closeGameModal);
